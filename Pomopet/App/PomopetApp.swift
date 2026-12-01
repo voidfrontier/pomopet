@@ -5,10 +5,34 @@ struct PomopetApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("Pomopet", systemImage: "pawprint.fill") {
+        MenuBarExtra {
             MenuBarContent(pet: appDelegate.petController,
                            openSettings: { appDelegate.settingsWindow.show() })
+        } label: {
+            MenuBarLabel(timer: appDelegate.timer, settings: appDelegate.settings)
         }
+    }
+}
+
+/// Ikon menu bar + countdown saat timer berjalan.
+private struct MenuBarLabel: View {
+    @ObservedObject var timer: TimerEngine
+    @ObservedObject var settings: AppSettings
+
+    var body: some View {
+        if settings.showTimerInMenuBar && timer.phase != .idle {
+            HStack(spacing: 3) {
+                Image(systemName: icon)
+                Text(timer.remainingString).monospacedDigit()
+            }
+        } else {
+            Image(systemName: "pawprint.fill")
+        }
+    }
+
+    private var icon: String {
+        if timer.isPaused { return "pause.fill" }
+        return timer.phase == .focus ? "flame.fill" : "cup.and.saucer.fill"
     }
 }
 

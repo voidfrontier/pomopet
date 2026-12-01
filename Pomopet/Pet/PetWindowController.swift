@@ -10,10 +10,14 @@ final class PetWindowController: NSObject, ObservableObject {
 
     let model = PetViewModel()
     let brain: PetBrain
+    private let timer: TimerEngine
+    private let settings: AppSettings
     private var panel: PetPanel?
 
-    init(brain: PetBrain) {
+    init(brain: PetBrain, timer: TimerEngine, settings: AppSettings) {
         self.brain = brain
+        self.timer = timer
+        self.settings = settings
         super.init()
     }
 
@@ -54,7 +58,7 @@ final class PetWindowController: NSObject, ObservableObject {
 
         let p = PetPanel(contentRect: NSRect(origin: restoredOrigin(), size: Self.petSize))
 
-        let hosting = NSHostingView(rootView: PetView(model: model, brain: brain))
+        let hosting = NSHostingView(rootView: PetView(model: model, brain: brain, timer: timer, settings: settings))
         hosting.sizingOptions = []
         let container = PetContainerView(frame: NSRect(origin: .zero, size: Self.petSize), content: hosting)
         container.onClick = { [weak self, weak p] in

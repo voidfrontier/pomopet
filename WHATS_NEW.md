@@ -4,6 +4,10 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- ⏱️ Sisa waktu kini terlihat tanpa membuka panel: di bawah naga dan di menu bar. Bisa dimatikan di Pengaturan.
+- ☕ Setelah 4 sesi fokus, kamu dapat istirahat panjang 15 menit. Jumlah sesi dan durasinya bisa diatur.
+- 🐣 Nagamu tumbuh lebih cepat: menetas di 50 menit fokus, jadi remaja di 750 menit.
+
 - 🐉 Pomopet sekarang punya icon sendiri: si bayi naga, tampil di Finder, Launchpad, dan notifikasi.
 
 ## [0.2.0] - 2026-12-01

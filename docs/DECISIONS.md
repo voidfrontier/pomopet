@@ -37,3 +37,10 @@ Disepakati 2026-12-01.
 ## Sprite (langkah 7)
 - Sprite dibuat secara prosedural oleh `tools/generate_sprites.py` (bisa diganti gambar tangan dengan format yang sama).
 - 3 tahap × 5 mood, masing-masing 4 frame 32×32, dirender 2× dengan `interpolation(.none)`.
+
+## Fitur lanjutan (2026-12-01)
+- Sisa waktu: badge di bawah pet + countdown di menu bar, masing-masing bisa dimatikan. Badge hanya muncul saat timer berjalan.
+- Istirahat panjang: default 15 menit setiap 4 sesi tercatat (≥ 5 menit, termasuk yang di-stop). Reset setelah istirahat panjang dan saat ganti hari.
+- Evolusi dipercepat (menggantikan angka di BRIEF): bayi 50 menit, remaja 750 menit.
+- DND lewat app Shortcuts (macOS tidak punya API publik), toggle default mati, dimatikan saat fokus selesai/stop/pause.
+- Interaksi: dielus, jalan-jalan di pinggir layar, menegur + auto-pause saat idle, reaksi klik 3×.

@@ -7,6 +7,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 ## [Unreleased]
 
 ### Added
+- Sisa waktu timer di bawah pet (badge) dan di menu bar (ikon + countdown), masing-masing bisa dimatikan di Pengaturan.
+- Istirahat panjang: default 15 menit setiap 4 sesi tercatat, keduanya bisa diatur. Hitungan sesi di-reset setelah istirahat panjang dan saat ganti hari, dan ditampilkan di panel ("sesi n/4").
+
+### Changed
+- Ambang evolusi dipercepat: bayi di 50 menit fokus (sebelumnya 250), remaja di 750 menit (sebelumnya 3.750).
+- Pet yang sudah melewati ambang baru naik tahap saat app dibuka, dengan notifikasi dan animasi senang.
+
+### Added
 - Icon app (bayi naga di latar teal) di `Pomopet/Assets.xcassets/AppIcon.appiconset`, dibuat oleh `tools/generate_icon.py`.
 - Workflow Sprites juga mengecek icon sinkron dengan generator (`generate_icon.py --check`).
 
