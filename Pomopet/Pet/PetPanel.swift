@@ -19,6 +19,9 @@ final class PetPanel: NSPanel {
         hidesOnDeactivate = false
         isMovable = false // digeser manual oleh PetContainerView
         isReleasedWhenClosed = false
+        // Sembunyi dari screen share/recording. Di macOS 15+ capture berbasis
+        // ScreenCaptureKit mengabaikan flag ini, jadi tidak dijamin.
+        sharingType = .none
         animationBehavior = .none
     }
 

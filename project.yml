@@ -16,6 +16,9 @@ packages:
   GRDB:
     url: https://github.com/groue/GRDB.swift
     from: 7.0.0
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    from: 2.0.0
 
 targets:
   Pomopet:
@@ -25,6 +28,7 @@ targets:
       - path: Pomopet
     dependencies:
       - package: GRDB
+      - package: KeyboardShortcuts
     info:
       path: Pomopet/Info.plist
       properties:

@@ -1,4 +1,5 @@
 import AppKit
+import KeyboardShortcuts
 import SwiftUI
 
 @MainActor
@@ -12,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let brain: PetBrain
     let petController: PetWindowController
     let taskPanel: TaskPanelController
+    let settingsWindow: SettingsWindowController
 
     override init() {
         let database = AppDatabase.openShared()
@@ -30,6 +32,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(focusLog)
             .environmentObject(settings)
         taskPanel = TaskPanelController(store: taskStore, content: AnyView(menu))
+
+        let settingsView = SettingsView()
+            .environmentObject(settings)
+            .environmentObject(focusLog)
+            .environmentObject(brain)
+        settingsWindow = SettingsWindowController(content: AnyView(settingsView))
         super.init()
 
         petController.onPetClick = { [weak self] petFrame in
@@ -43,6 +51,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         notifier.requestAuthorization()
         petController.show()
+
+        KeyboardShortcuts.onKeyUp(for: .togglePet) { [weak self] in
+            self?.petController.toggle()
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

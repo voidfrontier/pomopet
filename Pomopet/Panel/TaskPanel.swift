@@ -18,6 +18,9 @@ final class TaskPanel: NSPanel {
         hasShadow = true
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
+        // Sembunyi dari screen share/recording. Di macOS 15+ capture berbasis
+        // ScreenCaptureKit mengabaikan flag ini, jadi tidak dijamin.
+        sharingType = .none
         becomesKeyOnlyIfNeeded = false
     }
 
