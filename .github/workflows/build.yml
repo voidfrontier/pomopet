@@ -43,6 +43,18 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY=""
 
+      - name: Cek isi app
+        run: |
+          app=$(find ~/Library/Developer/Xcode/DerivedData -path '*/Build/Products/Debug/Pomopet.app' -maxdepth 6 -type d | head -1)
+          echo "app: $app"
+          res="$app/Contents/Resources"
+          test -f "$res/pomopet-agent.sh" || { echo "::error::pomopet-agent.sh tidak ada di app"; exit 1; }
+          test -f "$res/nudge.mp3" || { echo "::error::file suara tidak ada di app"; exit 1; }
+          test -f "$res/dragon_baby_idle.png" || { echo "::error::sprite tidak ada di app"; exit 1; }
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$app/Contents/Info.plist" | grep -qx pomopet \
+            || { echo "::error::URL scheme pomopet tidak terdaftar"; exit 1; }
+          echo "Resources OK"
+
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v6

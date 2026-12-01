@@ -7,6 +7,17 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 ## [Unreleased]
 
 ### Added
+- Integrasi agent coding lewat URL scheme `pomopet://` (`AgentHub`):
+  - `pomopet://agent?state=working|waiting|idle|done|error&id=&name=&message=`, dan `pomopet://react?mood=…` untuk reaksi bebas.
+  - Badge status agent di pojok naga (⚙️ bekerja / ✋ menunggu), daftar agent aktif di panel, gelembung bicara untuk `message`.
+  - Reaksi: menunggu → ! + suara + notifikasi (juga saat fokus); selesai → senang (suara & notifikasi tidak muncul saat fokus); error → murung + notifikasi. Agent tanpa update 10 menit dihapus.
+- Perintah `pomopet-agent` (di-bundle, dipasang ke `~/.local/bin` dari Pengaturan), termasuk mode `--claude` untuk hooks Claude Code.
+- Pengaturan → Integrasi agent coding: toggle, pasang perintah, salin hooks Claude Code, tombol tes.
+- Suara `agent-done`/`agent-waiting`/`agent-error` (memakai suara fokus selesai/menegur, bisa diganti).
+- `docs/AGENTS.md`: panduan Claude Code dan Antigravity.
+- CI Build mengecek isi app: `pomopet-agent.sh`, suara, sprite, dan URL scheme `pomopet`.
+
+### Added
 - Fase baru `breakReady`: setelah fokus selesai, istirahat menunggu konfirmasi "Mulai istirahat" (bisa dimatikan). Pet menampilkan tanda !, badge berwarna pink, ikon menu bar 🔔.
 - `BreakOverlayController`: peringatan istirahat berupa banner di tengah atas layar yang tetap tampil sampai dikonfirmasi/dilewati, atau mode layar penuh di semua layar (tombol Lewati aktif setelah 10 detik).
 - Teguran saat istirahat: kalau masih ada input keyboard/mouse, paling sering sekali per menit muncul suara + reaksi pet + banner singkat (`TimerEngine.breakNag`). Bisa dimatikan.

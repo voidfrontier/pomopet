@@ -13,6 +13,9 @@ enum SoundEvent: String, CaseIterable, Identifiable {
     case petted = "petted"
     case sneeze = "sneeze"
     case nudge = "nudge"
+    case agentDone = "agent-done"
+    case agentWaiting = "agent-waiting"
+    case agentError = "agent-error"
 
     var id: String { rawValue }
 
@@ -27,6 +30,9 @@ enum SoundEvent: String, CaseIterable, Identifiable {
         case .petted: return "Dielus"
         case .sneeze: return "Klik 3× (bersin)"
         case .nudge: return "Menegur (tidak aktif)"
+        case .agentDone: return "Agent selesai"
+        case .agentWaiting: return "Agent menunggu input"
+        case .agentError: return "Agent error"
         }
     }
 
@@ -42,6 +48,18 @@ enum SoundEvent: String, CaseIterable, Identifiable {
         case .petted: return "Purr"
         case .sneeze: return "Bottle"
         case .nudge: return "Sosumi"
+        case .agentDone: return "Glass"
+        case .agentWaiting: return "Ping"
+        case .agentError: return "Basso"
+        }
+    }
+
+    /// File bawaan lain yang dipakai kalau event ini tidak punya file sendiri.
+    var bundledAlias: String? {
+        switch self {
+        case .agentDone: return SoundEvent.focusDone.rawValue
+        case .agentWaiting: return SoundEvent.nudge.rawValue
+        default: return nil
         }
     }
 
@@ -129,9 +147,11 @@ final class SoundPlayer: ObservableObject {
     }
 
     static func bundledURL(for event: SoundEvent) -> URL? {
-        for ext in extensions {
-            if let url = Bundle.main.url(forResource: event.rawValue, withExtension: ext) {
-                return url
+        for name in [event.rawValue, event.bundledAlias].compactMap({ $0 }) {
+            for ext in extensions {
+                if let url = Bundle.main.url(forResource: name, withExtension: ext) {
+                    return url
+                }
             }
         }
         return nil

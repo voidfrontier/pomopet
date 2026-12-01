@@ -155,7 +155,8 @@ final class PetBrain: ObservableObject {
         updateMood()
     }
 
-    private func react(_ reaction: PetMood, for seconds: TimeInterval) {
+    /// Reaksi sesaat; juga dipakai integrasi agent (`AgentHub`).
+    func react(_ reaction: PetMood, for seconds: TimeInterval) {
         // Reaksi yang lebih penting tidak ditimpa yang lebih ringan.
         let rank: [PetMood: Int] = [.happy: 1, .petted: 2, .sneeze: 3]
         if let current = transient, current.until > Date(),

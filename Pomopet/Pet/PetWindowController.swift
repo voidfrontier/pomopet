@@ -12,17 +12,25 @@ final class PetWindowController: NSObject, ObservableObject {
     let brain: PetBrain
     private let timer: TimerEngine
     private let settings: AppSettings
+    private let agents: AgentHub
     private var panel: PetPanel?
+
+    /// Frame pet di layar saat terlihat (untuk gelembung bicara).
+    var petFrame: NSRect? {
+        guard let panel, panel.isVisible else { return nil }
+        return panel.frame
+    }
 
     // Jalan-jalan
     private var wanderTask: Task<Void, Never>?
     private var isWalking = false
     private var walkHome: NSPoint?
 
-    init(brain: PetBrain, timer: TimerEngine, settings: AppSettings) {
+    init(brain: PetBrain, timer: TimerEngine, settings: AppSettings, agents: AgentHub) {
         self.brain = brain
         self.timer = timer
         self.settings = settings
+        self.agents = agents
         super.init()
     }
 
@@ -68,7 +76,7 @@ final class PetWindowController: NSObject, ObservableObject {
 
         let p = PetPanel(contentRect: NSRect(origin: restoredOrigin(), size: Self.petSize))
 
-        let hosting = NSHostingView(rootView: PetView(model: model, brain: brain, timer: timer, settings: settings))
+        let hosting = NSHostingView(rootView: PetView(model: model, brain: brain, timer: timer, settings: settings, agents: agents))
         hosting.sizingOptions = []
         let container = PetContainerView(frame: NSRect(origin: .zero, size: Self.petSize), content: hosting)
         container.onClick = { [weak self] count in self?.handleClick(count: count) }
