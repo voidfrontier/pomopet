@@ -6,6 +6,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
 ### Added
 - Efek suara per event (`SoundPlayer`, `SoundEvent`): fokus mulai/selesai, istirahat mulai/selesai, task dicentang, naik tahap, dielus, klik 3×, dan menegur. Fokus selesai dan istirahat mulai diputar berurutan.
 - 9 klip suara dari myinstants di `Pomopet/Resources/Sounds/`, daftar sumbernya di `docs/SOUNDS.md`.

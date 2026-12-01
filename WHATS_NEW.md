@@ -4,6 +4,8 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
 - 🔊 Pomopet kini bersuara! "Box box" saat istirahat, alarm saat istirahat habis, "bruh" saat dielus, dan masih banyak lagi. Coba, ganti, atau matikan semuanya di Pengaturan → Suara.
 
 - 🤗 Elus nagamu: gerakkan kursor bolak-balik di atasnya, dan hati-hati kecil akan muncul.
