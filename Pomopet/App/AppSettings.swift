@@ -18,6 +18,8 @@ final class AppSettings: ObservableObject {
         static let petWanders = "settings.petWanders"
         static let autoPauseWhenIdle = "settings.autoPauseWhenIdle"
         static let idleMinutes = "settings.idleMinutes"
+        static let soundEnabled = "settings.soundEnabled"
+        static let soundVolume = "settings.soundVolume"
     }
 
     static let defaultDndOnShortcut = "Pomopet Fokus Mulai"
@@ -65,6 +67,13 @@ final class AppSettings: ObservableObject {
     @Published var idleMinutes: Int {
         didSet { defaults.set(idleMinutes, forKey: Keys.idleMinutes) }
     }
+    @Published var soundEnabled: Bool {
+        didSet { defaults.set(soundEnabled, forKey: Keys.soundEnabled) }
+    }
+    /// 0.0–1.0
+    @Published var soundVolume: Double {
+        didSet { defaults.set(soundVolume, forKey: Keys.soundVolume) }
+    }
     /// Jam pergantian hari (0–23). Default 04:00.
     @Published var dayStartHour: Int {
         didSet { defaults.set(dayStartHour, forKey: Keys.dayStartHour) }
@@ -85,6 +94,8 @@ final class AppSettings: ObservableObject {
             Keys.petWanders: true,
             Keys.autoPauseWhenIdle: true,
             Keys.idleMinutes: 5,
+            Keys.soundEnabled: true,
+            Keys.soundVolume: 0.7,
         ])
         focusMinutes = defaults.integer(forKey: Keys.focusMinutes)
         breakMinutes = defaults.integer(forKey: Keys.breakMinutes)
@@ -99,5 +110,7 @@ final class AppSettings: ObservableObject {
         petWanders = defaults.bool(forKey: Keys.petWanders)
         autoPauseWhenIdle = defaults.bool(forKey: Keys.autoPauseWhenIdle)
         idleMinutes = defaults.integer(forKey: Keys.idleMinutes)
+        soundEnabled = defaults.bool(forKey: Keys.soundEnabled)
+        soundVolume = defaults.double(forKey: Keys.soundVolume)
     }
 }

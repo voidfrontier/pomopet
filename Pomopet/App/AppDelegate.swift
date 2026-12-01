@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import KeyboardShortcuts
 import SwiftUI
 
@@ -6,6 +7,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings: AppSettings
     let notifier: Notifier
+    let sound: SoundPlayer
     let dayClock: DayClock
     let taskStore: TaskStore
     let focusLog: FocusLog
@@ -15,17 +17,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let petController: PetWindowController
     let taskPanel: TaskPanelController
     let settingsWindow: SettingsWindowController
+    private var cancellables = Set<AnyCancellable>()
 
     override init() {
         let database = AppDatabase.openShared()
         settings = AppSettings()
         notifier = Notifier()
+        sound = SoundPlayer(settings: settings)
         dayClock = DayClock(settings: settings)
         taskStore = TaskStore(database: database, dayClock: dayClock)
         focusLog = FocusLog(database: database, dayClock: dayClock)
-        timer = TimerEngine(settings: settings, focusLog: focusLog, notifier: notifier, dayClock: dayClock)
+        timer = TimerEngine(settings: settings, focusLog: focusLog, notifier: notifier, sound: sound, dayClock: dayClock)
         focusMode = FocusModeController(timer: timer, settings: settings)
-        brain = PetBrain(timer: timer, store: taskStore, focusLog: focusLog, notifier: notifier)
+        brain = PetBrain(timer: timer, store: taskStore, focusLog: focusLog, notifier: notifier, sound: sound)
         petController = PetWindowController(brain: brain, timer: timer, settings: settings)
 
         let menu = PetMenuView()
@@ -41,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(focusLog)
             .environmentObject(brain)
             .environmentObject(focusMode)
+            .environmentObject(sound)
         settingsWindow = SettingsWindowController(content: AnyView(settingsView))
         super.init()
 
@@ -53,6 +58,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         petController.canWander = { [weak self] in
             !(self?.taskPanel.isShown ?? false)
         }
+        taskStore.taskCompleted
+            .sink { [weak self] _ in self?.sound.play(.taskDone) }
+            .store(in: &cancellables)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

@@ -7,6 +7,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 ## [Unreleased]
 
 ### Added
+- Efek suara per event (`SoundPlayer`, `SoundEvent`): fokus mulai/selesai, istirahat mulai/selesai, task dicentang, naik tahap, dielus, klik 3×, dan menegur. Fokus selesai dan istirahat mulai diputar berurutan.
+- 9 klip suara dari myinstants di `Pomopet/Resources/Sounds/`, daftar sumbernya di `docs/SOUNDS.md`.
+- Pengaturan → Suara: toggle, volume, tombol coba per event, ganti dengan file sendiri (disalin ke `~/Library/Application Support/Pomopet/Sounds/`), dan reset ke bawaan.
+- Cadangan suara sistem macOS kalau file tidak ditemukan. Cooldown per event (mis. elusan beruntun) dan batas durasi 4 detik.
+
+### Changed
+- Notifikasi tidak memutar suara sendiri saat efek suara Pomopet aktif, supaya tidak dobel.
+
+### Added
 - Interaksi pet:
   - **Dielus**: kursor digerakkan bolak-balik di atas pet (4 kali ganti arah dalam 1,5 detik) memunculkan mood `petted` dengan hati.
   - **Jalan-jalan**: saat idle, setiap 90–240 detik pet berjalan 40–110 pt menyusuri pinggir layar lalu kembali (mood `walk`, sprite dicerminkan saat ke kiri). Batal saat diklik, digeser, disembunyikan, panel terbuka, atau mood berubah. Bisa dimatikan.

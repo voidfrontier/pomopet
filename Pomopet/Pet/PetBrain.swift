@@ -93,9 +93,11 @@ final class PetBrain: ObservableObject {
     private var transient: (mood: PetMood, until: Date)?
     private var cancellables = Set<AnyCancellable>()
     private let notifier: Notifier
+    private let sound: SoundPlayer
 
-    init(timer: TimerEngine, store: TaskStore, focusLog: FocusLog, notifier: Notifier) {
+    init(timer: TimerEngine, store: TaskStore, focusLog: FocusLog, notifier: Notifier, sound: SoundPlayer) {
         self.notifier = notifier
+        self.sound = sound
         let saved = PetStage(rawValue: UserDefaults.standard.integer(forKey: Self.stageKey)) ?? .egg
         // Mulai dari tahap tersimpan; kalau total menit sudah melewati ambang
         // (mis. setelah ambang diturunkan), sink totalSeconds di bawah menaikkan
@@ -130,11 +132,13 @@ final class PetBrain: ObservableObject {
     /// Dielus: hati-hati melayang.
     func pet() {
         react(.petted, for: 2.0)
+        sound.play(.petted)
     }
 
     /// Klik 3×: berputar lalu bersin api (4 frame).
     func sneeze() {
         react(.sneeze, for: PetMood.sneeze.frameDuration * 4)
+        sound.play(.sneeze)
     }
 
     /// Mood dasar idle dan tidak ada reaksi: boleh jalan-jalan.
@@ -192,10 +196,14 @@ final class PetBrain: ObservableObject {
         stage = computed
         UserDefaults.standard.set(stage.rawValue, forKey: Self.stageKey)
         switch computed {
-        case .baby: notifier.post(title: "Telurmu menetas! 🐣", body: "Bayi naga lahir setelah \(PetStage.babyMinutes) menit fokus.")
-        case .teen: notifier.post(title: "Nagamu tumbuh! 🐉", body: "Sekarang jadi naga remaja.")
+        case .baby: notifier.post(title: "Telurmu menetas! 🐣",
+                                  body: "Bayi naga lahir setelah \(PetStage.babyMinutes) menit fokus.",
+                                  silent: sound.isEnabled)
+        case .teen: notifier.post(title: "Nagamu tumbuh! 🐉", body: "Sekarang jadi naga remaja.",
+                                  silent: sound.isEnabled)
         case .egg: break
         }
+        sound.play(.stageUp)
         celebrate()
     }
 }

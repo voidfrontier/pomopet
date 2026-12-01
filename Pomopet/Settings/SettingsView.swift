@@ -7,6 +7,7 @@ struct SettingsView: View {
     @EnvironmentObject private var focusLog: FocusLog
     @EnvironmentObject private var brain: PetBrain
     @EnvironmentObject private var focusMode: FocusModeController
+    @EnvironmentObject private var sound: SoundPlayer
 
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
@@ -44,6 +45,53 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            Section("Suara") {
+                Toggle("Efek suara", isOn: $settings.soundEnabled)
+                HStack {
+                    Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                    Slider(value: $settings.soundVolume, in: 0...1)
+                    Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
+                }
+                .disabled(!settings.soundEnabled)
+                ForEach(SoundEvent.allCases) { event in
+                    HStack {
+                        Text(event.displayName)
+                        Spacer()
+                        Text(sound.sourceLabel(for: event))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Button {
+                            sound.play(event, force: true)
+                        } label: {
+                            Image(systemName: "play.fill")
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Coba")
+                        Button("Ganti…") { sound.chooseFile(for: event) }
+                            .buttonStyle(.borderless)
+                        if sound.customFiles[event] != nil {
+                            Button {
+                                sound.reset(event)
+                            } label: {
+                                Image(systemName: "arrow.uturn.backward")
+                            }
+                            .buttonStyle(.borderless)
+                            .help("Kembali ke suara bawaan")
+                        }
+                    }
+                }
+                HStack {
+                    Text("Suara panjang dipotong setelah 4 detik.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Buka folder suara kustom") { sound.openFolder() }
+                        .buttonStyle(.borderless)
+                        .font(.caption)
+                }
+            }
+            .onAppear { sound.refresh() }
 
             Section("Do Not Disturb") {
                 Toggle("Aktifkan DND otomatis saat fokus", isOn: $settings.dndEnabled)
