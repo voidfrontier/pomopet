@@ -1,0 +1,25 @@
+name: Sprites
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tools/generate_sprites.py
+      - Pomopet/Resources/Sprites/**
+      - .github/workflows/sprites.yml
+
+permissions:
+  contents: read
+
+jobs:
+  sprites:
+    name: Sprite sinkron dengan generator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Bandingkan sprite di repo dengan hasil generator
+        run: python3 tools/generate_sprites.py --check

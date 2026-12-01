@@ -4,6 +4,7 @@ App todo + pomodoro dengan naga mini pixel art untuk macOS 14+. Pemakaian pribad
 
 - Brief: [docs/BRIEF.md](docs/BRIEF.md)
 - Keputusan tambahan: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Perubahan: [CHANGELOG.md](CHANGELOG.md) · [WHATS_NEW.md](WHATS_NEW.md) · alur PR & rilis: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## Build
 
@@ -39,6 +40,15 @@ Dependensi (SPM): GRDB.swift, KeyboardShortcuts.
 - **Tumbuh**: telur → bayi (250 menit fokus) → remaja (3.750 menit).
 
 Data: `~/Library/Application Support/Pomopet/pomopet.sqlite`.
+
+### Pasang versi rilis
+
+```bash
+bash scripts/install-latest.sh
+```
+
+Lihat [docs/RELEASING.md](docs/RELEASING.md) untuk cara membuat rilis (Actions → Release → pilih major/minor/patch).
+Sebaiknya jangan menjalankan build Xcode dan versi rilis bersamaan, karena bundle ID-nya sama.
 
 ### Jalankan saat login
 `SMAppService` mendaftarkan app dari lokasi app saat ini. Build dari Xcode ada di

@@ -5,7 +5,8 @@ Output: Pomopet/Resources/Sprites/dragon_<stage>_<mood>.png
 Setiap file berisi FRAMES frame 32x32 berjejer horizontal.
 
     python3 tools/generate_sprites.py            # tulis sprite
-    python3 tools/generate_sprites.py --preview  # juga tulis preview besar ke /tmp atau path lain
+    python3 tools/generate_sprites.py --preview out.png  # juga tulis preview besar
+    python3 tools/generate_sprites.py --check            # cek sprite di repo masih sinkron (CI)
 
 Butuh Pillow (pip install pillow).
 """
@@ -326,11 +327,12 @@ def render_frame(stage, mood, frame):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", help="tulis preview semua sprite (skala 6x) ke path ini")
+    ap.add_argument("--check", action="store_true",
+                    help="jangan tulis apa pun; gagal kalau sprite di repo beda dengan hasil generator")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     out_dir = os.path.join(root, "Pomopet", "Resources", "Sprites")
-    os.makedirs(out_dir, exist_ok=True)
 
     sheets = {}
     for stage in STAGES:
@@ -338,9 +340,29 @@ def main():
             sheet = Image.new("RGBA", (SIZE * FRAMES, SIZE), CLEAR)
             for f in range(FRAMES):
                 sheet.paste(render_frame(stage, mood, f), (f * SIZE, 0))
-            path = os.path.join(out_dir, f"dragon_{stage}_{mood}.png")
-            sheet.save(path)
             sheets[(stage, mood)] = sheet
+
+    if args.check:
+        # Bandingkan piksel, bukan byte file (encoder PNG bisa beda antar versi Pillow).
+        bad = []
+        for (stage, mood), sheet in sheets.items():
+            path = os.path.join(out_dir, f"dragon_{stage}_{mood}.png")
+            if not os.path.exists(path):
+                bad.append(f"hilang: {path}")
+                continue
+            existing = Image.open(path).convert("RGBA")
+            if existing.size != sheet.size or existing.tobytes() != sheet.tobytes():
+                bad.append(f"beda: {path}")
+        if bad:
+            print("\n".join(bad))
+            print("Sprite tidak sinkron. Jalankan: python3 tools/generate_sprites.py")
+            raise SystemExit(1)
+        print(f"{len(sheets)} sprite sinkron.")
+        return
+
+    os.makedirs(out_dir, exist_ok=True)
+    for (stage, mood), sheet in sheets.items():
+        sheet.save(os.path.join(out_dir, f"dragon_{stage}_{mood}.png"))
     print(f"{len(sheets)} sprite sheet ditulis ke {out_dir}")
 
     if args.preview:
