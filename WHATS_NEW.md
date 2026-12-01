@@ -4,6 +4,10 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- 💬 Pomo sekarang bisa ngobrol! Ia mengetik di gelembung pixel, suka bertanya hal random (jawab dengan tombol, ia akan ingat), berbagi fun fact, dan melempar lelucon. Saat fokus ia diam.
+- 🐾 Saat jalan-jalan dan di awal istirahat, Pomo juga suka berkomentar.
+- ⚙️ Ganti nama naga dan atur seberapa cerewet ia di Pengaturan → Obrolan naga.
+
 - 🤖 Nagamu kini tahu kalau agent coding sedang bekerja! Pasang integrasi di Pengaturan → Integrasi agent coding. Saat Claude Code menunggu izin, naga menegur. Saat selesai, naga senang dan memberi tahu lewat gelembung bicara.
 
 - ☕ Istirahat tidak terlewat lagi: saat fokus selesai, muncul banner besar di atas layar dan istirahat baru dimulai setelah kamu klik **Mulai istirahat**.

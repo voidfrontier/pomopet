@@ -125,6 +125,17 @@ final class SoundPlayer: ObservableObject {
         }
     }
 
+    private lazy var blipSound: NSSound? = Bundle.main.url(forResource: "blip", withExtension: "wav")
+        .flatMap { NSSound(contentsOf: $0, byReference: true) }
+
+    /// Bunyi kecil per huruf saat naga "mengetik" di gelembung bicara.
+    func blip() {
+        guard settings.soundEnabled, settings.chatterBlip, let blipSound else { return }
+        blipSound.stop()
+        blipSound.volume = Float(settings.soundVolume * 0.35)
+        blipSound.play()
+    }
+
     /// Beberapa event berurutan, mis. fokus selesai lalu istirahat mulai.
     func playSequence(_ events: [SoundEvent], gap: TimeInterval = 1.6) {
         for (i, event) in events.enumerated() {

@@ -12,6 +12,29 @@ enum BreakAlertStyle: String, CaseIterable, Identifiable {
     }
 }
 
+/// Seberapa sering naga mengajak ngobrol saat santai.
+enum ChatterFrequency: String, CaseIterable, Identifiable {
+    case off, rare, normal, chatty
+    var id: String { rawValue }
+    var displayName: String {
+        switch self {
+        case .off: return "Mati"
+        case .rare: return "Jarang"
+        case .normal: return "Normal"
+        case .chatty: return "Cerewet"
+        }
+    }
+    /// Jeda acak antar obrolan (menit).
+    var minutes: ClosedRange<Double>? {
+        switch self {
+        case .off: return nil
+        case .rare: return 20...40
+        case .normal: return 8...20
+        case .chatty: return 3...8
+        }
+    }
+}
+
 /// Pengaturan yang disimpan di UserDefaults.
 /// Shortcut global disimpan sendiri oleh library KeyboardShortcuts.
 @MainActor
@@ -36,6 +59,9 @@ final class AppSettings: ObservableObject {
         static let breakAlertStyle = "settings.breakAlertStyle"
         static let nagDuringBreak = "settings.nagDuringBreak"
         static let agentIntegration = "settings.agentIntegration"
+        static let chatterFrequency = "settings.chatterFrequency"
+        static let chatterBlip = "settings.chatterBlip"
+        static let petName = "settings.petName"
     }
 
     static let defaultDndOnShortcut = "Pomopet Fokus Mulai"
@@ -105,6 +131,16 @@ final class AppSettings: ObservableObject {
     @Published var agentIntegration: Bool {
         didSet { defaults.set(agentIntegration, forKey: Keys.agentIntegration) }
     }
+    @Published var chatterFrequency: ChatterFrequency {
+        didSet { defaults.set(chatterFrequency.rawValue, forKey: Keys.chatterFrequency) }
+    }
+    /// Bunyi "blip" saat naga mengetik.
+    @Published var chatterBlip: Bool {
+        didSet { defaults.set(chatterBlip, forKey: Keys.chatterBlip) }
+    }
+    @Published var petName: String {
+        didSet { defaults.set(petName, forKey: Keys.petName) }
+    }
     /// Jam pergantian hari (0–23). Default 04:00.
     @Published var dayStartHour: Int {
         didSet { defaults.set(dayStartHour, forKey: Keys.dayStartHour) }
@@ -131,6 +167,9 @@ final class AppSettings: ObservableObject {
             Keys.breakAlertStyle: BreakAlertStyle.banner.rawValue,
             Keys.nagDuringBreak: true,
             Keys.agentIntegration: true,
+            Keys.chatterFrequency: ChatterFrequency.normal.rawValue,
+            Keys.chatterBlip: true,
+            Keys.petName: "Pomo",
         ])
         focusMinutes = defaults.integer(forKey: Keys.focusMinutes)
         breakMinutes = defaults.integer(forKey: Keys.breakMinutes)
@@ -151,5 +190,8 @@ final class AppSettings: ObservableObject {
         breakAlertStyle = BreakAlertStyle(rawValue: defaults.string(forKey: Keys.breakAlertStyle) ?? "") ?? .banner
         nagDuringBreak = defaults.bool(forKey: Keys.nagDuringBreak)
         agentIntegration = defaults.bool(forKey: Keys.agentIntegration)
+        chatterFrequency = ChatterFrequency(rawValue: defaults.string(forKey: Keys.chatterFrequency) ?? "") ?? .normal
+        chatterBlip = defaults.bool(forKey: Keys.chatterBlip)
+        petName = defaults.string(forKey: Keys.petName) ?? "Pomo"
     }
 }
