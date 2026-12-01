@@ -1,0 +1,125 @@
+name: Release
+
+# Jalankan manual: Actions → Release → Run workflow → pilih major/minor/patch.
+# 1. Naikkan versi di project.yml, pindahkan [Unreleased] di CHANGELOG/WHATS_NEW ke versi baru
+# 2. Build Release (universal, signing ad-hoc), zip + sha256
+# 3. Push commit rilis + tag vX.Y.Z ke main, buat GitHub Release dengan catatan dari WHATS_NEW
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Jenis kenaikan versi
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Rilis ${{ inputs.bump }}
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - name: Pastikan dari main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Release hanya bisa dijalankan dari branch main."
+          exit 1
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Naikkan versi
+        id: bump
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          version=$(bash scripts/bump-version.sh "$BUMP")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Versi baru: $version"
+          git diff --stat
+
+      - name: Commit dan tag (lokal)
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Rilis v$VERSION"
+          git tag -a "v$VERSION" -m "Pomopet $VERSION"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Cache Swift packages
+        uses: actions/cache@v5
+        with:
+          path: .spm
+          key: spm-${{ runner.os }}-${{ hashFiles('project.yml') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      - name: Build Release (universal, ad-hoc signing)
+        run: |
+          bash scripts/ci-build.sh \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            DEVELOPMENT_TEAM=
+
+      - name: Verifikasi dan zip
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          app=build/Build/Products/Release/Pomopet.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          built=$(defaults read "$PWD/$app/Contents/Info" CFBundleShortVersionString)
+          [[ "$built" == "$VERSION" ]] || { echo "::error::Versi di Info.plist ($built) != $VERSION"; exit 1; }
+          lipo -archs "$app/Contents/MacOS/Pomopet"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "Pomopet-$VERSION.zip"
+          shasum -a 256 "Pomopet-$VERSION.zip" > "Pomopet-$VERSION.zip.sha256"
+          cat "Pomopet-$VERSION.zip.sha256"
+
+      - name: Catatan rilis
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          bash scripts/release-notes.sh "$VERSION" > release-notes.md
+          cat release-notes.md
+
+      - name: Push commit rilis dan tag
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: git push origin HEAD:main "v$VERSION"
+
+      - name: Buat GitHub Release
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" \
+            "Pomopet-$VERSION.zip" \
+            "Pomopet-$VERSION.zip.sha256" \
+            --title "Pomopet $VERSION" \
+            --notes-file release-notes.md
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-build-log
+          path: build.log
+          retention-days: 7

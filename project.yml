@@ -33,6 +33,8 @@ targets:
       path: Pomopet/Info.plist
       properties:
         CFBundleDisplayName: Pomopet
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSUIElement: true
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
     settings:

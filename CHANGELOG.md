@@ -10,6 +10,12 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 - CI: cek entri CHANGELOG/WHATS_NEW di setiap PR ke `main`, build app macOS, dan cek sprite sinkron dengan generator.
 - Template PR dan panduan rilis (`docs/RELEASING.md`).
 - `tools/generate_sprites.py --check` untuk CI.
+- Workflow Release manual (pilih major/minor/patch): naikkan versi, pindahkan `[Unreleased]`, build Release universal dengan signing ad-hoc, push commit + tag `vX.Y.Z` ke `main`, dan buat GitHub Release berisi zip + sha256.
+- `scripts/install-latest.sh` untuk mengunduh dan memasang rilis terbaru ke `/Applications`.
+- `CFBundleShortVersionString`/`CFBundleVersion` diambil dari `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION`.
+
+### Changed
+- Action GitHub dinaikkan ke versi berbasis Node 24 (checkout v5, cache v5, upload-artifact v5, setup-python v6).
 
 ## [0.1.0] - 2026-12-01
 

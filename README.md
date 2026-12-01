@@ -41,6 +41,15 @@ Dependensi (SPM): GRDB.swift, KeyboardShortcuts.
 
 Data: `~/Library/Application Support/Pomopet/pomopet.sqlite`.
 
+### Pasang versi rilis
+
+```bash
+bash scripts/install-latest.sh
+```
+
+Lihat [docs/RELEASING.md](docs/RELEASING.md) untuk cara membuat rilis (Actions → Release → pilih major/minor/patch).
+Sebaiknya jangan menjalankan build Xcode dan versi rilis bersamaan, karena bundle ID-nya sama.
+
 ### Jalankan saat login
 `SMAppService` mendaftarkan app dari lokasi app saat ini. Build dari Xcode ada di
 DerivedData, jadi untuk pemakaian harian salin `Pomopet.app` ke `/Applications`

@@ -4,6 +4,8 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- 📦 Pomopet kini punya rilis resmi di GitHub. Update cukup dengan `bash scripts/install-latest.sh`; data task dan riwayat fokusmu tetap aman.
+
 ## [0.1.0] - 2026-12-01
 
 - 🥚 Naga mini menemanimu di layar. Geser ke mana saja; ia menempel ke pinggir layar dan ingat posisinya.
