@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let taskStore: TaskStore
     let focusLog: FocusLog
     let timer: TimerEngine
+    let focusMode: FocusModeController
     let brain: PetBrain
     let petController: PetWindowController
     let taskPanel: TaskPanelController
@@ -23,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         taskStore = TaskStore(database: database, dayClock: dayClock)
         focusLog = FocusLog(database: database, dayClock: dayClock)
         timer = TimerEngine(settings: settings, focusLog: focusLog, notifier: notifier, dayClock: dayClock)
+        focusMode = FocusModeController(timer: timer, settings: settings)
         brain = PetBrain(timer: timer, store: taskStore, focusLog: focusLog, notifier: notifier)
         petController = PetWindowController(brain: brain, timer: timer, settings: settings)
 
@@ -31,12 +33,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(timer)
             .environmentObject(focusLog)
             .environmentObject(settings)
+            .environmentObject(focusMode)
         taskPanel = TaskPanelController(store: taskStore, content: AnyView(menu))
 
         let settingsView = SettingsView()
             .environmentObject(settings)
             .environmentObject(focusLog)
             .environmentObject(brain)
+            .environmentObject(focusMode)
         settingsWindow = SettingsWindowController(content: AnyView(settingsView))
         super.init()
 

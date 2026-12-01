@@ -6,6 +6,7 @@ struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var focusLog: FocusLog
     @EnvironmentObject private var brain: PetBrain
+    @EnvironmentObject private var focusMode: FocusModeController
 
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
@@ -30,6 +31,38 @@ struct SettingsView: View {
                 Text("Perubahan berlaku untuk sesi berikutnya. Sesi di bawah 5 menit tidak dihitung.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("Do Not Disturb") {
+                Toggle("Aktifkan DND otomatis saat fokus", isOn: $settings.dndEnabled)
+                Text("DND menyala saat fokus berjalan dan mati saat fokus selesai, di-stop, atau dijeda. Butuh dua shortcut di app Shortcuts (sekali saja).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                TextField("Shortcut mulai", text: $settings.dndOnShortcut)
+                TextField("Shortcut selesai", text: $settings.dndOffShortcut)
+                HStack {
+                    Button("Periksa") { focusMode.checkShortcuts() }
+                    Button("Tes mulai") { focusMode.run(settings.dndOnShortcut) }
+                    Button("Tes selesai") { focusMode.run(settings.dndOffShortcut) }
+                    Spacer()
+                    Button("Buka Shortcuts") { focusMode.openShortcutsApp() }
+                }
+                if let result = focusMode.lastResult {
+                    Text(result)
+                        .font(.caption)
+                        .foregroundStyle(result.hasPrefix("✓") || result.hasSuffix("dijalankan.") ? Color.green : Color.orange)
+                        .textSelection(.enabled)
+                }
+                DisclosureGroup("Cara membuat shortcut") {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("1. Buka app Shortcuts, buat shortcut baru bernama “\(settings.dndOnShortcut)”.")
+                        Text("2. Tambahkan aksi **Set Focus** → **Do Not Disturb** → **Turn On** → **Until Turned Off**.")
+                        Text("3. Buat shortcut kedua bernama “\(settings.dndOffShortcut)” dengan aksi **Set Focus** → **Do Not Disturb** → **Turn Off**.")
+                        Text("4. Kembali ke sini, klik **Periksa**, lalu **Tes mulai** / **Tes selesai**.")
+                    }
+                    .font(.caption)
+                    .padding(.top, 4)
+                }
             }
 
             Section("Hari") {
@@ -82,8 +115,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440)
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: 460, height: 640)
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

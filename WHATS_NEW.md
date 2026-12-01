@@ -4,6 +4,8 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- 🌙 Fokus tanpa gangguan: nyalakan **Do Not Disturb otomatis** di Pengaturan. Pomopet menyalakan DND saat fokus dan mematikannya saat istirahat. Butuh dua shortcut kecil di app Shortcuts; panduannya ada di Pengaturan.
+
 - ⏱️ Sisa waktu kini terlihat tanpa membuka panel: di bawah naga dan di menu bar. Bisa dimatikan di Pengaturan.
 - ☕ Setelah 4 sesi fokus, kamu dapat istirahat panjang 15 menit. Jumlah sesi dan durasinya bisa diatur.
 - 🐣 Nagamu tumbuh lebih cepat: menetas di 50 menit fokus, jadi remaja di 750 menit.

@@ -5,6 +5,7 @@ struct TimerView: View {
     @EnvironmentObject private var focusLog: FocusLog
     @EnvironmentObject private var store: TaskStore
     @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var focusMode: FocusModeController
 
     var body: some View {
         VStack(spacing: 6) {
@@ -41,6 +42,12 @@ struct TimerView: View {
             }
 
             controls
+
+            if focusMode.dndActive {
+                Label("Do Not Disturb aktif", systemImage: "moon.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.indigo)
+            }
 
             Text(timer.message ?? statsLine)
                 .font(.caption2)
