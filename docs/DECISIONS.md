@@ -1,0 +1,25 @@
+# Keputusan tambahan (di luar BRIEF.md)
+
+Disepakati 2026-12-01.
+
+## Timer
+1. Pause tidak mengakhiri sesi. Satu sesi = start sampai stop/selesai; durasi = menit aktif. Batas 5 menit berlaku untuk total itu.
+2. Mac sleep / layar terkunci saat fokus → timer otomatis pause; waktu sleep tidak dihitung.
+3. Fokus selesai → istirahat mulai otomatis; fokus berikutnya mulai manual.
+4. Task yang ditempel ditandai selesai → timer tetap jalan, menit tetap tercatat ke task itu.
+
+## Todo
+5. "Tertunda N hari" dihitung sejak task masuk Hari ini; reset kalau dipindah ke Nanti.
+6. Task selesai tampil dicoret sampai batas hari (04:00), lalu disembunyikan (tetap di DB).
+7. Task cukup judul; bisa edit, hapus, urut ulang (drag).
+8. Statistik v1: menit fokus hari ini + total di panel. Halaman statistik menyusul.
+
+## Pet
+9. Ukuran 64×64 pt (sprite 32×32 di-scale 2×).
+10. Posisi disimpan per layar (UUID display). Layar hilang → pindah ke layar utama, kembali saat layar dicolok lagi.
+11. Panel menempel di samping pet; tutup dengan klik di luar / Esc. Gerakan < 3 px = klik.
+12. Launch at login: toggle di Settings (langkah 6).
+
+## Teknis
+13. User di macOS 15+, di mana ScreenCaptureKit mengabaikan `sharingType = .none`. Flag tetap dipasang, tapi andalan utama adalah shortcut ⌥⌘P; Settings memberi catatan bahwa fitur ini tidak dijamin.
+14. Cadangan notifikasi: suara + animasi pet, kalau izin notifikasi bermasalah karena signing lokal.

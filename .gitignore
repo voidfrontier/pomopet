@@ -1,0 +1,11 @@
+# Xcode (project di-generate oleh XcodeGen)
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+build/
+
+# Di-generate oleh XcodeGen dari project.yml
+Pomopet/Info.plist
+
+.DS_Store
