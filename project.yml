@@ -12,12 +12,19 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: 7.0.0
+
 targets:
   Pomopet:
     type: application
     platform: macOS
     sources:
       - path: Pomopet
+    dependencies:
+      - package: GRDB
     info:
       path: Pomopet/Info.plist
       properties:

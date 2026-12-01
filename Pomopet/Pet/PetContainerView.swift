@@ -3,6 +3,7 @@ import AppKit
 /// Menangkap semua mouse event di atas pet dan membedakan klik vs geser.
 final class PetContainerView: NSView {
     var onClick: (() -> Void)?
+    var onDragBegan: (() -> Void)?
     var onDragEnded: (() -> Void)?
 
     private let dragThreshold: CGFloat = 3
@@ -39,8 +40,11 @@ final class PetContainerView: NSView {
         let p = NSEvent.mouseLocation
         let dx = p.x - mouseDownScreenPoint.x
         let dy = p.y - mouseDownScreenPoint.y
-        if !isDragging && hypot(dx, dy) < dragThreshold { return }
-        isDragging = true
+        if !isDragging {
+            if hypot(dx, dy) < dragThreshold { return }
+            isDragging = true
+            onDragBegan?()
+        }
         window.setFrameOrigin(NSPoint(x: windowOriginAtMouseDown.x + dx,
                                       y: windowOriginAtMouseDown.y + dy))
     }

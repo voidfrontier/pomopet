@@ -11,6 +11,11 @@ final class PetWindowController: NSObject, ObservableObject {
     let model = PetViewModel()
     private var panel: PetPanel?
 
+    /// Pet diklik (tanpa digeser). Parameter: frame pet di layar.
+    var onPetClick: ((NSRect) -> Void)?
+    /// Pet mulai digeser atau disembunyikan.
+    var onPetMovedOrHidden: (() -> Void)?
+
     // MARK: - Public
 
     func show() {
@@ -21,6 +26,7 @@ final class PetWindowController: NSObject, ObservableObject {
     func hide() {
         panel?.orderOut(nil)
         isVisible = false
+        onPetMovedOrHidden?()
     }
 
     func toggle() {
@@ -28,6 +34,7 @@ final class PetWindowController: NSObject, ObservableObject {
     }
 
     func resetPosition() {
+        onPetMovedOrHidden?()
         PetPositionStore.clear()
         guard let panel else { return }
         panel.setFrame(NSRect(origin: defaultOrigin(), size: Self.petSize), display: true, animate: true)
@@ -44,7 +51,12 @@ final class PetWindowController: NSObject, ObservableObject {
         let hosting = NSHostingView(rootView: PetView(model: model))
         hosting.sizingOptions = []
         let container = PetContainerView(frame: NSRect(origin: .zero, size: Self.petSize), content: hosting)
-        container.onClick = { [weak self] in self?.model.poke() }
+        container.onClick = { [weak self, weak p] in
+            guard let self, let p else { return }
+            self.model.poke()
+            self.onPetClick?(p.frame)
+        }
+        container.onDragBegan = { [weak self] in self?.onPetMovedOrHidden?() }
         container.onDragEnded = { [weak self] in self?.finishDrag() }
         p.contentView = container
 
@@ -138,6 +150,7 @@ final class PetWindowController: NSObject, ObservableObject {
     /// Posisi tersimpan tidak ditimpa, jadi pet kembali saat monitornya dicolok lagi.
     @objc private func screenParametersChanged() {
         guard let panel else { return }
+        onPetMovedOrHidden?()
         panel.setFrameOrigin(restoredOrigin())
     }
 }

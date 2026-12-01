@@ -23,3 +23,8 @@ Disepakati 2026-12-01.
 ## Teknis
 13. User di macOS 15+, di mana ScreenCaptureKit mengabaikan `sharingType = .none`. Flag tetap dipasang, tapi andalan utama adalah shortcut ⌥⌘P; Settings memberi catatan bahwa fitur ini tidak dijamin.
 14. Cadangan notifikasi: suara + animasi pet, kalau izin notifikasi bermasalah karena signing lokal.
+
+## UI panel (langkah 2)
+- Panel 300×440: timer di atas, tab segmented "Hari ini (n)" / "Nanti (n)", field tambah task, list.
+- Task: centang di kiri, tombol pindah list di kanan, double-click untuk ubah, klik kanan untuk Ubah/Pindah/Hapus, drag untuk urut ulang.
+- Task baru dan task yang dipindah masuk ke urutan paling bawah.
