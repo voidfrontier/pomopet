@@ -6,6 +6,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 - CI: cek entri CHANGELOG/WHATS_NEW di setiap PR ke `main`, build app macOS, dan cek sprite sinkron dengan generator.
 - Template PR dan panduan rilis (`docs/RELEASING.md`).
