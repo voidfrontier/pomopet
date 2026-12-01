@@ -19,6 +19,14 @@ struct SettingsView: View {
                 Stepper(value: $settings.breakMinutes, in: 1...30) {
                     Text("Durasi istirahat: \(settings.breakMinutes) menit")
                 }
+                Stepper(value: $settings.longBreakMinutes, in: 5...60, step: 5) {
+                    Text("Istirahat panjang: \(settings.longBreakMinutes) menit")
+                }
+                Stepper(value: $settings.sessionsBeforeLongBreak, in: 2...8) {
+                    Text("Istirahat panjang setiap \(settings.sessionsBeforeLongBreak) sesi")
+                }
+                Toggle("Tampilkan sisa waktu di bawah pet", isOn: $settings.showTimerUnderPet)
+                Toggle("Tampilkan sisa waktu di menu bar", isOn: $settings.showTimerInMenuBar)
                 Text("Perubahan berlaku untuk sesi berikutnya. Sesi di bawah 5 menit tidak dihitung.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

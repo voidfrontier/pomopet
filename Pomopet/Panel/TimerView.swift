@@ -12,7 +12,7 @@ struct TimerView: View {
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
 
-            Text(timeString)
+            Text(timer.remainingString)
                 .font(.system(size: 36, weight: .semibold, design: .rounded))
                 .monospacedDigit()
 
@@ -70,18 +70,13 @@ struct TimerView: View {
         switch timer.phase {
         case .idle: return "Siap fokus"
         case .focus: return timer.isPaused ? "Fokus (dijeda)" : "Fokus"
-        case .breakTime: return timer.isPaused ? "Istirahat (dijeda)" : "Istirahat"
+        case .breakTime:
+            let name = timer.isLongBreak ? "Istirahat panjang" : "Istirahat"
+            return timer.isPaused ? "\(name) (dijeda)" : name
         }
     }
 
-    private var timeString: String {
-        let seconds = timer.phase == .idle
-            ? settings.focusMinutes * 60
-            : Int(timer.remaining.rounded(.up))
-        return String(format: "%02d:%02d", seconds / 60, seconds % 60)
-    }
-
     private var statsLine: String {
-        "Fokus hari ini \(focusLog.todayMinutes) mnt · total \(focusLog.totalMinutes) mnt"
+        "Hari ini \(focusLog.todayMinutes) mnt · \(timer.cycleLabel) · total \(focusLog.totalMinutes) mnt"
     }
 }

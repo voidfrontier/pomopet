@@ -12,6 +12,8 @@ enum TimerPhase: Equatable {
 /// - Stop di tengah fokus: menit yang sudah jalan tetap dicatat (kalau ≥ 5 menit).
 /// - Fokus selesai → istirahat mulai otomatis. Fokus berikutnya mulai manual.
 /// - Mac tidur / layar terkunci saat fokus → otomatis pause.
+/// - Setiap N sesi yang tercatat (≥ 5 menit), istirahatnya istirahat panjang.
+///   Hitungan sesi di-reset setelah istirahat panjang dan saat ganti hari.
 @MainActor
 final class TimerEngine: ObservableObject {
     @Published private(set) var phase: TimerPhase = .idle
@@ -19,6 +21,9 @@ final class TimerEngine: ObservableObject {
     @Published private(set) var taskId: Int64?
     @Published private(set) var now = Date()
     @Published var message: String?
+    @Published private(set) var isLongBreak = false
+    /// Sesi fokus tercatat sejak istirahat panjang terakhir / awal hari.
+    @Published private(set) var sessionsSinceLongBreak: Int
 
     private(set) var phaseDuration: TimeInterval = 0
     private var accumulated: TimeInterval = 0
@@ -30,10 +35,29 @@ final class TimerEngine: ObservableObject {
     private let notifier: Notifier
     private var cancellables = Set<AnyCancellable>()
 
-    init(settings: AppSettings, focusLog: FocusLog, notifier: Notifier) {
+    private static let countKey = "timer.sessionsSinceLongBreak"
+    private static let countDayKey = "timer.sessionCountDayStart"
+
+    init(settings: AppSettings, focusLog: FocusLog, notifier: Notifier, dayClock: DayClock) {
         self.settings = settings
         self.focusLog = focusLog
         self.notifier = notifier
+
+        // Hitungan sesi hanya berlaku untuk hari yang sama.
+        let defaults = UserDefaults.standard
+        let savedDay = defaults.double(forKey: Self.countDayKey)
+        sessionsSinceLongBreak = savedDay == dayClock.currentDayStart.timeIntervalSince1970
+            ? defaults.integer(forKey: Self.countKey)
+            : 0
+        defaults.set(dayClock.currentDayStart.timeIntervalSince1970, forKey: Self.countDayKey)
+
+        dayClock.$currentDayStart
+            .dropFirst()
+            .sink { [weak self] start in
+                UserDefaults.standard.set(start.timeIntervalSince1970, forKey: Self.countDayKey)
+                self?.setSessionCount(0)
+            }
+            .store(in: &cancellables)
 
         Timer.publish(every: 1, on: .main, in: .common)
             .autoconnect()
@@ -63,6 +87,18 @@ final class TimerEngine: ObservableObject {
 
     /// Fokus sedang berjalan (tidak di-pause).
     var isFocusing: Bool { phase == .focus && !isPaused }
+
+    /// "mm:ss" sisa waktu (atau durasi fokus kalau idle).
+    var remainingString: String {
+        let seconds = phase == .idle ? settings.focusMinutes * 60 : Int(remaining.rounded(.up))
+        return String(format: "%02d:%02d", seconds / 60, seconds % 60)
+    }
+
+    /// Sesi ke berapa dalam siklus menuju istirahat panjang (1-based, untuk UI).
+    var cycleLabel: String {
+        let n = max(1, settings.sessionsBeforeLongBreak)
+        return "sesi \(min(sessionsSinceLongBreak, n))/\(n)"
+    }
 
     // MARK: - Aksi
 
@@ -114,6 +150,7 @@ final class TimerEngine: ObservableObject {
 
     func skipBreak() {
         guard phase == .breakTime else { return }
+        if isLongBreak { setSessionCount(0) }
         reset()
     }
 
@@ -130,6 +167,7 @@ final class TimerEngine: ObservableObject {
 
     private func reset() {
         phase = .idle
+        isLongBreak = false
         isPaused = false
         accumulated = 0
         runningSince = nil
@@ -146,14 +184,20 @@ final class TimerEngine: ObservableObject {
         switch phase {
         case .focus:
             recordFocus(seconds: phaseDuration, completed: true)
+            let long = sessionsSinceLongBreak >= max(1, settings.sessionsBeforeLongBreak)
+            let minutes = long ? settings.longBreakMinutes : settings.breakMinutes
             notifier.post(title: "Fokus selesai 🎉",
-                          body: "Istirahat \(settings.breakMinutes) menit dulu.")
+                          body: long
+                            ? "Kamu sudah \(sessionsSinceLongBreak) sesi. Istirahat panjang \(minutes) menit!"
+                            : "Istirahat \(minutes) menit dulu.")
             taskId = nil
             sessionStartedAt = nil
-            begin(.breakTime, minutes: settings.breakMinutes)
+            begin(.breakTime, minutes: minutes)
+            isLongBreak = long
         case .breakTime:
-            notifier.post(title: "Istirahat selesai",
+            notifier.post(title: isLongBreak ? "Istirahat panjang selesai" : "Istirahat selesai",
                           body: "Siap fokus lagi? Klik pet untuk mulai.")
+            if isLongBreak { setSessionCount(0) }
             reset()
         case .idle:
             break
@@ -164,10 +208,16 @@ final class TimerEngine: ObservableObject {
         guard let start = sessionStartedAt else { return }
         let secs = Int(seconds)
         if focusLog.record(startedAt: start, seconds: secs, taskId: taskId) {
+            setSessionCount(sessionsSinceLongBreak + 1)
             message = completed ? nil : "\(secs / 60) menit fokus dicatat"
         } else if secs < FocusLog.minimumSeconds {
             message = "Sesi di bawah 5 menit tidak dihitung"
         }
+    }
+
+    private func setSessionCount(_ count: Int) {
+        sessionsSinceLongBreak = count
+        UserDefaults.standard.set(count, forKey: Self.countKey)
     }
 
     private func autoPause() {

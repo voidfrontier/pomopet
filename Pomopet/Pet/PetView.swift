@@ -18,6 +18,8 @@ final class PetViewModel: ObservableObject {
 struct PetView: View {
     @ObservedObject var model: PetViewModel
     @ObservedObject var brain: PetBrain
+    @ObservedObject var timer: TimerEngine
+    @ObservedObject var settings: AppSettings
 
     var body: some View {
         let frames = SpriteLibrary.frames(stage: brain.displayStage, mood: brain.displayMood)
@@ -42,7 +44,28 @@ struct PetView: View {
         }
         .scaleEffect(model.bouncing ? 1.1 : 1.0, anchor: .bottom)
         .animation(.spring(response: 0.25, dampingFraction: 0.4), value: model.bouncing)
+        .overlay(alignment: .bottom) { countdownBadge }
         .frame(width: PetWindowController.petSize.width,
                height: PetWindowController.petSize.height)
+    }
+
+    /// Sisa waktu di bawah pet, hanya saat timer berjalan.
+    @ViewBuilder
+    private var countdownBadge: some View {
+        if settings.showTimerUnderPet && timer.phase != .idle {
+            Text(timer.remainingString)
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 1)
+                .background(Capsule().fill(badgeColor.opacity(0.9)))
+                .overlay(Capsule().stroke(.white.opacity(0.6), lineWidth: 0.5))
+        }
+    }
+
+    private var badgeColor: Color {
+        if timer.isPaused { return .gray }
+        return timer.phase == .focus ? .orange : .teal
     }
 }

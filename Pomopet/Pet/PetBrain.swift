@@ -19,8 +19,8 @@ enum PetMood: String, CaseIterable {
 enum PetStage: Int, CaseIterable, Comparable {
     case egg = 0, baby, teen
 
-    static let babyMinutes = 250
-    static let teenMinutes = 3_750
+    static let babyMinutes = 50
+    static let teenMinutes = 750
 
     static func forFocusMinutes(_ minutes: Int) -> PetStage {
         if minutes >= teenMinutes { return .teen }
@@ -85,8 +85,10 @@ final class PetBrain: ObservableObject {
     init(timer: TimerEngine, store: TaskStore, focusLog: FocusLog, notifier: Notifier) {
         self.notifier = notifier
         let saved = PetStage(rawValue: UserDefaults.standard.integer(forKey: Self.stageKey)) ?? .egg
-        stage = max(saved, PetStage.forFocusMinutes(focusLog.totalMinutes))
-        UserDefaults.standard.set(stage.rawValue, forKey: Self.stageKey)
+        // Mulai dari tahap tersimpan; kalau total menit sudah melewati ambang
+        // (mis. setelah ambang diturunkan), sink totalSeconds di bawah menaikkan
+        // tahap dengan notifikasi + animasi senang.
+        stage = saved
 
         // @Published mengirim nilai baru sebelum properti di-set, jadi pakai nilai dari publisher.
         Publishers.CombineLatest3(timer.$phase, timer.$isPaused, store.$maxOverdueDays)

@@ -37,7 +37,7 @@ Dependensi (SPM): GRDB.swift, KeyboardShortcuts.
 - **Task**: centang, tombol pindah list, double-click untuk ubah, klik kanan untuk menu,
   drag untuk urut ulang, hover → ▶︎ untuk fokus pada task itu.
 - **Timer**: menit fokus dihitung walau di-stop (minimal 5 menit). Istirahat mulai otomatis.
-- **Tumbuh**: telur → bayi (250 menit fokus) → remaja (3.750 menit).
+- **Tumbuh**: telur → bayi (50 menit fokus) → remaja (750 menit).
 
 Data: `~/Library/Application Support/Pomopet/pomopet.sqlite`.
 
