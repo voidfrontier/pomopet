@@ -44,3 +44,8 @@ Disepakati 2026-12-01.
 - Evolusi dipercepat (menggantikan angka di BRIEF): bayi 50 menit, remaja 750 menit.
 - DND lewat app Shortcuts (macOS tidak punya API publik), toggle default mati, dimatikan saat fokus selesai/stop/pause.
 - Interaksi: dielus, jalan-jalan di pinggir layar, menegur + auto-pause saat idle, reaksi klik 3×.
+
+## Istirahat (2026-12-01)
+- Setelah fokus selesai, istirahat menunggu konfirmasi (fase `breakReady`), default aktif.
+- Peringatan default: banner persisten di tengah atas layar; opsi layar penuh (Lewati aktif setelah 10 detik).
+- Kalau masih ada input saat istirahat / menunggu konfirmasi: tegur paling sering sekali per menit (suara menegur, pet !, banner 5 detik).

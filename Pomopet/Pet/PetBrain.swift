@@ -120,6 +120,10 @@ final class PetBrain: ObservableObject {
             .sink { [weak self] seconds in self?.updateStage(totalMinutes: seconds / 60) }
             .store(in: &cancellables)
 
+        timer.breakNag
+            .sink { [weak self] _ in self?.react(.nudge, for: 2.5) }
+            .store(in: &cancellables)
+
         store.taskCompleted
             .sink { [weak self] _ in self?.celebrate() }
             .store(in: &cancellables)
@@ -172,6 +176,7 @@ final class PetBrain: ObservableObject {
     private func baseMood() -> PetMood {
         if pausedForIdle { return .nudge }
         if phase == .focus && !paused { return .focus }
+        if phase == .breakReady { return .nudge }
         if phase == .breakTime { return .sleep }
         if overdueDays > Self.sadAfterDays { return .sad }
         return .idle

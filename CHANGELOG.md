@@ -6,6 +6,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 
 ## [Unreleased]
 
+### Added
+- Fase baru `breakReady`: setelah fokus selesai, istirahat menunggu konfirmasi "Mulai istirahat" (bisa dimatikan). Pet menampilkan tanda !, badge berwarna pink, ikon menu bar 🔔.
+- `BreakOverlayController`: peringatan istirahat berupa banner di tengah atas layar yang tetap tampil sampai dikonfirmasi/dilewati, atau mode layar penuh di semua layar (tombol Lewati aktif setelah 10 detik).
+- Teguran saat istirahat: kalau masih ada input keyboard/mouse, paling sering sekali per menit muncul suara + reaksi pet + banner singkat (`TimerEngine.breakNag`). Bisa dimatikan.
+- Pengaturan: konfirmasi istirahat, gaya peringatan (banner/layar penuh), teguran saat istirahat.
+
+### Fixed
+- Notifikasi "Fokus selesai" ditunda 2 detik saat DND otomatis aktif, supaya tidak tertelan DND yang belum sempat dimatikan.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added

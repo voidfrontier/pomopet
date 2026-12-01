@@ -161,7 +161,7 @@ private struct TaskRow: View {
     }
 
     private var canFocus: Bool {
-        !task.isDone && timer.phase != .breakTime
+        !task.isDone && (timer.phase == .idle || timer.phase == .focus)
     }
 
     private func startEdit() {

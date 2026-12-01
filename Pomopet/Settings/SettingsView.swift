@@ -27,6 +27,11 @@ struct SettingsView: View {
                 Stepper(value: $settings.sessionsBeforeLongBreak, in: 2...8) {
                     Text("Istirahat panjang setiap \(settings.sessionsBeforeLongBreak) sesi")
                 }
+                Toggle("Tunggu konfirmasi sebelum istirahat", isOn: $settings.confirmBreak)
+                Picker("Peringatan istirahat", selection: $settings.breakAlertStyle) {
+                    ForEach(BreakAlertStyle.allCases) { Text($0.displayName).tag($0) }
+                }
+                Toggle("Tegur kalau tetap bekerja saat istirahat", isOn: $settings.nagDuringBreak)
                 Toggle("Tampilkan sisa waktu di bawah pet", isOn: $settings.showTimerUnderPet)
                 Toggle("Tampilkan sisa waktu di menu bar", isOn: $settings.showTimerInMenuBar)
                 Text("Perubahan berlaku untuk sesi berikutnya. Sesi di bawah 5 menit tidak dihitung.")

@@ -1,5 +1,17 @@
 import Foundation
 
+/// Cara Pomopet memberi tahu bahwa waktunya istirahat.
+enum BreakAlertStyle: String, CaseIterable, Identifiable {
+    case banner, fullscreen
+    var id: String { rawValue }
+    var displayName: String {
+        switch self {
+        case .banner: return "Banner di atas layar"
+        case .fullscreen: return "Layar penuh"
+        }
+    }
+}
+
 /// Pengaturan yang disimpan di UserDefaults.
 /// Shortcut global disimpan sendiri oleh library KeyboardShortcuts.
 @MainActor
@@ -20,6 +32,9 @@ final class AppSettings: ObservableObject {
         static let idleMinutes = "settings.idleMinutes"
         static let soundEnabled = "settings.soundEnabled"
         static let soundVolume = "settings.soundVolume"
+        static let confirmBreak = "settings.confirmBreak"
+        static let breakAlertStyle = "settings.breakAlertStyle"
+        static let nagDuringBreak = "settings.nagDuringBreak"
     }
 
     static let defaultDndOnShortcut = "Pomopet Fokus Mulai"
@@ -74,6 +89,17 @@ final class AppSettings: ObservableObject {
     @Published var soundVolume: Double {
         didSet { defaults.set(soundVolume, forKey: Keys.soundVolume) }
     }
+    /// Istirahat baru berjalan setelah dikonfirmasi ("Mulai istirahat").
+    @Published var confirmBreak: Bool {
+        didSet { defaults.set(confirmBreak, forKey: Keys.confirmBreak) }
+    }
+    @Published var breakAlertStyle: BreakAlertStyle {
+        didSet { defaults.set(breakAlertStyle.rawValue, forKey: Keys.breakAlertStyle) }
+    }
+    /// Tegur setiap menit kalau masih ada input keyboard/mouse saat istirahat.
+    @Published var nagDuringBreak: Bool {
+        didSet { defaults.set(nagDuringBreak, forKey: Keys.nagDuringBreak) }
+    }
     /// Jam pergantian hari (0–23). Default 04:00.
     @Published var dayStartHour: Int {
         didSet { defaults.set(dayStartHour, forKey: Keys.dayStartHour) }
@@ -96,6 +122,9 @@ final class AppSettings: ObservableObject {
             Keys.idleMinutes: 5,
             Keys.soundEnabled: true,
             Keys.soundVolume: 0.7,
+            Keys.confirmBreak: true,
+            Keys.breakAlertStyle: BreakAlertStyle.banner.rawValue,
+            Keys.nagDuringBreak: true,
         ])
         focusMinutes = defaults.integer(forKey: Keys.focusMinutes)
         breakMinutes = defaults.integer(forKey: Keys.breakMinutes)
@@ -112,5 +141,8 @@ final class AppSettings: ObservableObject {
         idleMinutes = defaults.integer(forKey: Keys.idleMinutes)
         soundEnabled = defaults.bool(forKey: Keys.soundEnabled)
         soundVolume = defaults.double(forKey: Keys.soundVolume)
+        confirmBreak = defaults.bool(forKey: Keys.confirmBreak)
+        breakAlertStyle = BreakAlertStyle(rawValue: defaults.string(forKey: Keys.breakAlertStyle) ?? "") ?? .banner
+        nagDuringBreak = defaults.bool(forKey: Keys.nagDuringBreak)
     }
 }
