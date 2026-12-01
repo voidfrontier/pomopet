@@ -1,15 +1,31 @@
 import AppKit
+import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    let settings: AppSettings
+    let notifier: Notifier
     let taskStore: TaskStore
+    let focusLog: FocusLog
+    let timer: TimerEngine
     let petController: PetWindowController
     let taskPanel: TaskPanelController
 
     override init() {
-        taskStore = TaskStore(database: AppDatabase.openShared())
+        let database = AppDatabase.openShared()
+        settings = AppSettings()
+        notifier = Notifier()
+        taskStore = TaskStore(database: database)
+        focusLog = FocusLog(database: database)
+        timer = TimerEngine(settings: settings, focusLog: focusLog, notifier: notifier)
         petController = PetWindowController()
-        taskPanel = TaskPanelController(store: taskStore)
+
+        let menu = PetMenuView()
+            .environmentObject(taskStore)
+            .environmentObject(timer)
+            .environmentObject(focusLog)
+            .environmentObject(settings)
+        taskPanel = TaskPanelController(store: taskStore, content: AnyView(menu))
         super.init()
 
         petController.onPetClick = { [weak self] petFrame in
@@ -21,6 +37,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        notifier.requestAuthorization()
         petController.show()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        // Menit fokus yang sedang berjalan tetap dicatat saat app ditutup.
+        timer.stop()
     }
 }

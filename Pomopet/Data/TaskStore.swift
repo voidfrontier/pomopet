@@ -20,6 +20,11 @@ final class TaskStore: ObservableObject {
         list == .today ? today : later
     }
 
+    func task(id: Int64?) -> TaskItem? {
+        guard let id else { return nil }
+        return today.first { $0.id == id } ?? later.first { $0.id == id }
+    }
+
     func openCount(in list: TaskList) -> Int {
         tasks(in: list).filter { !$0.isDone }.count
     }

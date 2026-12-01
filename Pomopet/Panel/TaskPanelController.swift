@@ -9,8 +9,11 @@ final class TaskPanelController: NSObject, NSWindowDelegate {
     private let store: TaskStore
     private var panel: TaskPanel?
 
-    init(store: TaskStore) {
+    private let content: AnyView
+
+    init(store: TaskStore, content: AnyView) {
         self.store = store
+        self.content = content
         super.init()
     }
 
@@ -41,7 +44,7 @@ final class TaskPanelController: NSObject, NSWindowDelegate {
     private func ensurePanel() -> TaskPanel {
         if let panel { return panel }
         let p = TaskPanel(contentRect: NSRect(origin: .zero, size: Self.size))
-        let hosting = NSHostingView(rootView: PetMenuView(store: store))
+        let hosting = NSHostingView(rootView: content)
         hosting.sizingOptions = []
         hosting.frame = NSRect(origin: .zero, size: Self.size)
         p.contentView = hosting

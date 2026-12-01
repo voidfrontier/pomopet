@@ -40,6 +40,15 @@ final class AppDatabase {
             }
         }
 
+        migrator.registerMigration("v2_focusSessions") { db in
+            try db.create(table: "focusSession") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("startedAt", .datetime).notNull().indexed()
+                t.column("durationSeconds", .integer).notNull()
+                t.column("taskId", .integer).references("task", onDelete: .setNull)
+            }
+        }
+
         return migrator
     }
 }
