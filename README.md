@@ -64,5 +64,6 @@ python3 tools/generate_sprites.py --preview /tmp/sprites-preview.png
 ```
 
 Format: `dragon_<egg|baby|teen>_<idle|focus|sleep|happy|sad>.png`, 4 frame 32×32 horizontal.
+Icon app dibuat dari sprite yang sama: `python3 tools/generate_icon.py` (output ke `Pomopet/Assets.xcassets/AppIcon.appiconset`).
 Sprite gambar tangan bisa langsung menggantikan file-file ini selama formatnya sama.
 Build Debug punya bagian "Debug: preview sprite" di Pengaturan untuk melihat semua tahap/mood.
