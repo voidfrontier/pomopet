@@ -37,15 +37,17 @@ final class TimerEngine: ObservableObject {
     private let settings: AppSettings
     private let focusLog: FocusLog
     private let notifier: Notifier
+    private let sound: SoundPlayer
     private var cancellables = Set<AnyCancellable>()
 
     private static let countKey = "timer.sessionsSinceLongBreak"
     private static let countDayKey = "timer.sessionCountDayStart"
 
-    init(settings: AppSettings, focusLog: FocusLog, notifier: Notifier, dayClock: DayClock) {
+    init(settings: AppSettings, focusLog: FocusLog, notifier: Notifier, sound: SoundPlayer, dayClock: DayClock) {
         self.settings = settings
         self.focusLog = focusLog
         self.notifier = notifier
+        self.sound = sound
 
         // Hitungan sesi hanya berlaku untuk hari yang sama.
         let defaults = UserDefaults.standard
@@ -111,6 +113,7 @@ final class TimerEngine: ObservableObject {
         self.taskId = taskId
         sessionStartedAt = Date()
         message = nil
+        sound.play(.focusStart)
     }
 
     /// Dari list task: mulai fokus untuk task ini, atau tempel ke sesi yang sedang jalan.
@@ -202,14 +205,18 @@ final class TimerEngine: ObservableObject {
             notifier.post(title: "Fokus selesai 🎉",
                           body: long
                             ? "Kamu sudah \(sessionsSinceLongBreak) sesi. Istirahat panjang \(minutes) menit!"
-                            : "Istirahat \(minutes) menit dulu.")
+                            : "Istirahat \(minutes) menit dulu.",
+                          silent: sound.isEnabled)
+            sound.playSequence([.focusDone, .breakStart])
             taskId = nil
             sessionStartedAt = nil
             begin(.breakTime, minutes: minutes)
             isLongBreak = long
         case .breakTime:
             notifier.post(title: isLongBreak ? "Istirahat panjang selesai" : "Istirahat selesai",
-                          body: "Siap fokus lagi? Klik pet untuk mulai.")
+                          body: "Siap fokus lagi? Klik pet untuk mulai.",
+                          silent: sound.isEnabled)
+            sound.play(.breakDone)
             if isLongBreak { setSessionCount(0) }
             reset()
         case .idle:
@@ -250,7 +257,9 @@ final class TimerEngine: ObservableObject {
         let minutes = Int(idleSeconds / 60)
         message = "Dijeda: tidak ada aktivitas \(minutes) menit (tidak dihitung)"
         notifier.post(title: "Hei, masih di sana? 👀",
-                      body: "Fokus dijeda karena tidak ada aktivitas \(minutes) menit. Klik naga lalu Lanjut.")
+                      body: "Fokus dijeda karena tidak ada aktivitas \(minutes) menit. Klik naga lalu Lanjut.",
+                      silent: sound.isEnabled)
+        sound.play(.nudge)
     }
 
     private func autoPause() {
