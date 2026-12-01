@@ -15,7 +15,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 - `CFBundleShortVersionString`/`CFBundleVersion` diambil dari `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION`.
 
 ### Changed
-- Action GitHub dinaikkan ke versi berbasis Node 24 (checkout v5, cache v5, upload-artifact v5, setup-python v6).
+- Action GitHub dinaikkan ke versi berbasis Node 24 (checkout v5, cache v5, upload-artifact v6, setup-python v6).
 
 ## [0.1.0] - 2026-12-01
 
