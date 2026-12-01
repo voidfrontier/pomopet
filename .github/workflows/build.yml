@@ -1,0 +1,70 @@
+name: Build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build macOS app
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: .spm
+          key: spm-${{ runner.os }}-${{ hashFiles('project.yml') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      - name: Build (Debug, tanpa signing)
+        run: |
+          xcodebuild -version
+          if xcodebuild build \
+              -project Pomopet.xcodeproj \
+              -scheme Pomopet \
+              -configuration Debug \
+              -destination 'platform=macOS' \
+              -clonedSourcePackagesDirPath .spm \
+              -skipPackagePluginValidation \
+              -skipMacroValidation \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGN_IDENTITY="" \
+              > build.log 2>&1; then
+            echo "BUILD SUCCEEDED"
+            grep -E ':[0-9]+:[0-9]+: warning:' build.log | grep '/Pomopet/' | sort -u | while read -r line; do
+              echo "::warning::$line"
+            done || true
+          else
+            grep -E ':[0-9]+:[0-9]+: error:|error:' build.log | sort -u | head -50 | while read -r line; do
+              echo "::error::$line"
+            done || true
+            tail -40 build.log
+            exit 1
+          fi
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 7

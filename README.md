@@ -4,6 +4,7 @@ App todo + pomodoro dengan naga mini pixel art untuk macOS 14+. Pemakaian pribad
 
 - Brief: [docs/BRIEF.md](docs/BRIEF.md)
 - Keputusan tambahan: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Perubahan: [CHANGELOG.md](CHANGELOG.md) · [WHATS_NEW.md](WHATS_NEW.md) · alur PR & rilis: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## Build
 

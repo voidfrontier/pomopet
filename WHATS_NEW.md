@@ -1,0 +1,14 @@
+# What's New
+
+Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANGELOG.md](CHANGELOG.md).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-01
+
+- 🥚 Naga mini menemanimu di layar. Geser ke mana saja; ia menempel ke pinggir layar dan ingat posisinya.
+- ✅ Klik naga untuk membuka list **Hari ini** dan **Nanti**. Task yang belum selesai otomatis terbawa ke hari berikutnya dengan penanda "tertunda".
+- ⏱️ Timer fokus satu klik. Menit fokus tetap dihitung walau kamu berhenti di tengah (minimal 5 menit).
+- 🐣 Nagamu tumbuh dari menit fokus: menetas di 250 menit, jadi remaja di 3.750 menit. Ia senang saat task selesai dan murung kalau ada task tertunda lebih dari 3 hari.
+- ⌨️ Tekan ⌥⌘P untuk menyembunyikan atau memunculkan naga, misalnya sebelum share layar.
+- ⚙️ Atur durasi fokus/istirahat, jam pergantian hari, shortcut, dan jalankan saat login lewat ikon 🐾 di menu bar → Pengaturan.
