@@ -25,3 +25,34 @@ Di Xcode: scheme **Pomopet**, destination **My Mac**, lalu ⌘R.
 Jalankan `xcodegen generate` lagi setiap ada file baru atau `project.yml` berubah.
 
 Signing memakai "Sign to Run Locally" (tanpa akun Developer).
+Dependensi (SPM): GRDB.swift, KeyboardShortcuts.
+
+## Pemakaian
+
+- **Pet**: geser bebas, menempel ke pinggir layar, posisi diingat per layar.
+- **Klik pet**: panel timer + task. Tutup dengan Esc / klik di luar.
+- **⌥⌘P**: tampilkan/sembunyikan pet (bisa diubah di Pengaturan).
+- **Menu bar 🐾**: tampilkan/sembunyikan, reset posisi, Pengaturan (⌘,), keluar.
+- **Task**: centang, tombol pindah list, double-click untuk ubah, klik kanan untuk menu,
+  drag untuk urut ulang, hover → ▶︎ untuk fokus pada task itu.
+- **Timer**: menit fokus dihitung walau di-stop (minimal 5 menit). Istirahat mulai otomatis.
+- **Tumbuh**: telur → bayi (250 menit fokus) → remaja (3.750 menit).
+
+Data: `~/Library/Application Support/Pomopet/pomopet.sqlite`.
+
+### Jalankan saat login
+`SMAppService` mendaftarkan app dari lokasi app saat ini. Build dari Xcode ada di
+DerivedData, jadi untuk pemakaian harian salin `Pomopet.app` ke `/Applications`
+(Product → Show Build Folder in Finder), jalankan dari sana, lalu aktifkan toggle-nya.
+
+## Sprite
+
+Sprite naga di `Pomopet/Resources/Sprites/` dibuat oleh script:
+
+```bash
+python3 tools/generate_sprites.py --preview /tmp/sprites-preview.png
+```
+
+Format: `dragon_<egg|baby|teen>_<idle|focus|sleep|happy|sad>.png`, 4 frame 32×32 horizontal.
+Sprite gambar tangan bisa langsung menggantikan file-file ini selama formatnya sama.
+Build Debug punya bagian "Debug: preview sprite" di Pengaturan untuk melihat semua tahap/mood.

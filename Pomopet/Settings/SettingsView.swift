@@ -48,6 +48,19 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            #if DEBUG
+            Section("Debug: preview sprite") {
+                Picker("Tahap", selection: $brain.previewStage) {
+                    Text("Asli").tag(PetStage?.none)
+                    ForEach(PetStage.allCases, id: \.self) { Text($0.displayName).tag(PetStage?.some($0)) }
+                }
+                Picker("Mood", selection: $brain.previewMood) {
+                    Text("Asli").tag(PetMood?.none)
+                    ForEach(PetMood.allCases, id: \.self) { Text($0.rawValue).tag(PetMood?.some($0)) }
+                }
+            }
+            #endif
+
             Section("Umum") {
                 Toggle("Jalankan saat login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in

@@ -33,3 +33,7 @@ Disepakati 2026-12-01.
 - Prioritas mood: senang (2,5 detik setelah task dicentang / naik tahap) > fokus (timer jalan, tidak dijeda) > tidur (istirahat) > murung (ada task Hari ini tertunda > 3 hari) > idle.
 - Fokus yang dijeda dihitung idle.
 - Naik tahap memunculkan notifikasi + animasi senang. Tahap tertinggi yang pernah dicapai disimpan, jadi tidak pernah mundur.
+
+## Sprite (langkah 7)
+- Sprite dibuat secara prosedural oleh `tools/generate_sprites.py` (bisa diganti gambar tangan dengan format yang sama).
+- 3 tahap × 5 mood, masing-masing 4 frame 32×32, dirender 2× dengan `interpolation(.none)`.

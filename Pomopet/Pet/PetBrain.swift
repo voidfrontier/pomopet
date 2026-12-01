@@ -64,6 +64,13 @@ final class PetBrain: ObservableObject {
     @Published private(set) var mood: PetMood = .idle
     @Published private(set) var stage: PetStage
 
+    /// Untuk mengecek sprite dari Settings (build Debug). nil = pakai nilai asli.
+    @Published var previewMood: PetMood?
+    @Published var previewStage: PetStage?
+
+    var displayMood: PetMood { previewMood ?? mood }
+    var displayStage: PetStage { previewStage ?? stage }
+
     static let sadAfterDays = 3
     private static let happySeconds: TimeInterval = 2.5
     private static let stageKey = "pet.maxStage"
