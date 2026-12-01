@@ -28,3 +28,8 @@ Disepakati 2026-12-01.
 - Panel 300×440: timer di atas, tab segmented "Hari ini (n)" / "Nanti (n)", field tambah task, list.
 - Task: centang di kiri, tombol pindah list di kanan, double-click untuk ubah, klik kanan untuk Ubah/Pindah/Hapus, drag untuk urut ulang.
 - Task baru dan task yang dipindah masuk ke urutan paling bawah.
+
+## Pet (langkah 5)
+- Prioritas mood: senang (2,5 detik setelah task dicentang / naik tahap) > fokus (timer jalan, tidak dijeda) > tidur (istirahat) > murung (ada task Hari ini tertunda > 3 hari) > idle.
+- Fokus yang dijeda dihitung idle.
+- Naik tahap memunculkan notifikasi + animasi senang. Tahap tertinggi yang pernah dicapai disimpan, jadi tidak pernah mundur.

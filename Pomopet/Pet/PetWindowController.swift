@@ -9,7 +9,13 @@ final class PetWindowController: NSObject, ObservableObject {
     @Published private(set) var isVisible = false
 
     let model = PetViewModel()
+    let brain: PetBrain
     private var panel: PetPanel?
+
+    init(brain: PetBrain) {
+        self.brain = brain
+        super.init()
+    }
 
     /// Pet diklik (tanpa digeser). Parameter: frame pet di layar.
     var onPetClick: ((NSRect) -> Void)?
@@ -48,7 +54,7 @@ final class PetWindowController: NSObject, ObservableObject {
 
         let p = PetPanel(contentRect: NSRect(origin: restoredOrigin(), size: Self.petSize))
 
-        let hosting = NSHostingView(rootView: PetView(model: model))
+        let hosting = NSHostingView(rootView: PetView(model: model, brain: brain))
         hosting.sizingOptions = []
         let container = PetContainerView(frame: NSRect(origin: .zero, size: Self.petSize), content: hosting)
         container.onClick = { [weak self, weak p] in

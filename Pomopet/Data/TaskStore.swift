@@ -11,6 +11,8 @@ final class TaskStore: ObservableObject {
     @Published var errorMessage: String?
     /// Tertunda paling lama di list Hari ini (untuk state murung pet).
     @Published private(set) var maxOverdueDays = 0
+    /// Dikirim setiap kali task dicentang selesai (pet senang sebentar).
+    let taskCompleted = PassthroughSubject<Void, Never>()
 
     private let database: AppDatabase
     private let dayClock: DayClock
@@ -90,11 +92,13 @@ final class TaskStore: ObservableObject {
     }
 
     func toggleDone(_ task: TaskItem) {
+        let completing = !task.isDone
         write { db in
             var t = task
-            t.completedAt = task.isDone ? nil : Date()
+            t.completedAt = completing ? Date() : nil
             try t.update(db)
         }
+        if completing { taskCompleted.send() }
     }
 
     func rename(_ task: TaskItem, to title: String) {

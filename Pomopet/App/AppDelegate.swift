@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let taskStore: TaskStore
     let focusLog: FocusLog
     let timer: TimerEngine
+    let brain: PetBrain
     let petController: PetWindowController
     let taskPanel: TaskPanelController
 
@@ -20,7 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         taskStore = TaskStore(database: database, dayClock: dayClock)
         focusLog = FocusLog(database: database, dayClock: dayClock)
         timer = TimerEngine(settings: settings, focusLog: focusLog, notifier: notifier)
-        petController = PetWindowController()
+        brain = PetBrain(timer: timer, store: taskStore, focusLog: focusLog, notifier: notifier)
+        petController = PetWindowController(brain: brain)
 
         let menu = PetMenuView()
             .environmentObject(taskStore)
