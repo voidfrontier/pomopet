@@ -4,6 +4,12 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- 🤗 Elus nagamu: gerakkan kursor bolak-balik di atasnya, dan hati-hati kecil akan muncul.
+- 🚶 Saat santai, naga sesekali jalan-jalan di pinggir layar lalu kembali ke tempatnya.
+- 👀 Lupa sedang fokus? Kalau kamu tidak aktif 5 menit, naga menegur dan timer dijeda. Menit saat kamu pergi tidak dihitung.
+- 🔥 Klik naga 3× cepat untuk kejutan kecil.
+- Semua bisa diatur di Pengaturan → Interaksi pet.
+
 - 🌙 Fokus tanpa gangguan: nyalakan **Do Not Disturb otomatis** di Pengaturan. Pomopet menyalakan DND saat fokus dan mematikannya saat istirahat. Butuh dua shortcut kecil di app Shortcuts; panduannya ada di Pengaturan.
 
 - ⏱️ Sisa waktu kini terlihat tanpa membuka panel: di bawah naga dan di menu bar. Bisa dimatikan di Pengaturan.

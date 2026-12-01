@@ -50,6 +50,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         petController.onPetMovedOrHidden = { [weak self] in
             self?.taskPanel.close()
         }
+        petController.canWander = { [weak self] in
+            !(self?.taskPanel.isShown ?? false)
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

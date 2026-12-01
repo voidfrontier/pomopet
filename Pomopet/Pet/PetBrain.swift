@@ -3,6 +3,8 @@ import Foundation
 
 enum PetMood: String, CaseIterable {
     case idle, focus, sleep, happy, sad
+    /// Interaksi (langkah lanjutan).
+    case petted, walk, nudge, sneeze
 
     /// Lama satu frame animasi.
     var frameDuration: TimeInterval {
@@ -12,6 +14,10 @@ enum PetMood: String, CaseIterable {
         case .sleep: return 0.7
         case .happy: return 0.14
         case .sad: return 0.6
+        case .petted: return 0.2
+        case .walk: return 0.15
+        case .nudge: return 0.25
+        case .sneeze: return 0.2
         }
     }
 }
@@ -57,11 +63,14 @@ enum PetStage: Int, CaseIterable, Comparable {
 }
 
 /// Menentukan mood dan tahap tumbuh pet.
-/// Prioritas mood: senang (sebentar) > fokus > tidur (istirahat) > murung > idle.
+/// Prioritas mood: reaksi sesaat (bersin > dielus > senang) > menegur (fokus dijeda
+/// karena tidak aktif) > fokus > tidur (istirahat) > murung > jalan-jalan > idle.
 /// Tahap tidak pernah mundur (disimpan di UserDefaults).
 @MainActor
 final class PetBrain: ObservableObject {
     @Published private(set) var mood: PetMood = .idle
+    /// Kapan mood terakhir berganti (animasi dimulai dari frame pertama).
+    @Published private(set) var moodChangedAt = Date()
     @Published private(set) var stage: PetStage
 
     /// Untuk mengecek sprite dari Settings (build Debug). nil = pakai nilai asli.
@@ -78,7 +87,10 @@ final class PetBrain: ObservableObject {
     private var phase: TimerPhase = .idle
     private var paused = false
     private var overdueDays = 0
-    private var happyUntil: Date?
+    private var pausedForIdle = false
+    private var isWalking = false
+    /// Reaksi sesaat yang menimpa mood lain sampai waktunya habis.
+    private var transient: (mood: PetMood, until: Date)?
     private var cancellables = Set<AnyCancellable>()
     private let notifier: Notifier
 
@@ -91,12 +103,13 @@ final class PetBrain: ObservableObject {
         stage = saved
 
         // @Published mengirim nilai baru sebelum properti di-set, jadi pakai nilai dari publisher.
-        Publishers.CombineLatest3(timer.$phase, timer.$isPaused, store.$maxOverdueDays)
-            .sink { [weak self] phase, paused, overdue in
+        Publishers.CombineLatest4(timer.$phase, timer.$isPaused, store.$maxOverdueDays, timer.$pausedForIdle)
+            .sink { [weak self] phase, paused, overdue, idlePaused in
                 guard let self else { return }
                 self.phase = phase
                 self.paused = paused
                 self.overdueDays = overdue
+                self.pausedForIdle = idlePaused
                 self.updateMood()
             }
             .store(in: &cancellables)
@@ -111,31 +124,66 @@ final class PetBrain: ObservableObject {
     }
 
     func celebrate() {
-        let until = Date().addingTimeInterval(Self.happySeconds)
-        happyUntil = until
+        react(.happy, for: Self.happySeconds)
+    }
+
+    /// Dielus: hati-hati melayang.
+    func pet() {
+        react(.petted, for: 2.0)
+    }
+
+    /// Klik 3×: berputar lalu bersin api (4 frame).
+    func sneeze() {
+        react(.sneeze, for: PetMood.sneeze.frameDuration * 4)
+    }
+
+    /// Mood dasar idle dan tidak ada reaksi: boleh jalan-jalan.
+    var canWander: Bool {
+        transient == nil && baseMood() == .idle
+    }
+
+    func setWalking(_ walking: Bool) {
+        isWalking = walking
+        updateMood()
+    }
+
+    private func react(_ reaction: PetMood, for seconds: TimeInterval) {
+        // Reaksi yang lebih penting tidak ditimpa yang lebih ringan.
+        let rank: [PetMood: Int] = [.happy: 1, .petted: 2, .sneeze: 3]
+        if let current = transient, current.until > Date(),
+           rank[current.mood, default: 0] > rank[reaction, default: 0] {
+            return
+        }
+        let until = Date().addingTimeInterval(seconds)
+        transient = (reaction, until)
         updateMood()
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.happySeconds))
-            guard let self, self.happyUntil == until else { return }
-            self.happyUntil = nil
+            try? await Task.sleep(for: .seconds(seconds))
+            guard let self, let current = self.transient, current.until == until else { return }
+            self.transient = nil
             self.updateMood()
         }
     }
 
+    private func baseMood() -> PetMood {
+        if pausedForIdle { return .nudge }
+        if phase == .focus && !paused { return .focus }
+        if phase == .breakTime { return .sleep }
+        if overdueDays > Self.sadAfterDays { return .sad }
+        return .idle
+    }
+
     private func updateMood() {
-        let newMood: PetMood
-        if let until = happyUntil, until > Date() {
-            newMood = .happy
-        } else if phase == .focus && !paused {
-            newMood = .focus
-        } else if phase == .breakTime {
-            newMood = .sleep
-        } else if overdueDays > Self.sadAfterDays {
-            newMood = .sad
-        } else {
-            newMood = .idle
+        var newMood = baseMood()
+        if let current = transient, current.until > Date() {
+            newMood = current.mood
+        } else if newMood == .idle && isWalking {
+            newMood = .walk
         }
-        if newMood != mood { mood = newMood }
+        if newMood != mood {
+            mood = newMood
+            moodChangedAt = Date()
+        }
     }
 
     private func updateStage(totalMinutes: Int) {

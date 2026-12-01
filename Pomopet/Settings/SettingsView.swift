@@ -33,6 +33,18 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            Section("Interaksi pet") {
+                Toggle("Jalan-jalan di pinggir layar saat santai", isOn: $settings.petWanders)
+                Toggle("Jeda fokus otomatis saat tidak aktif", isOn: $settings.autoPauseWhenIdle)
+                Stepper(value: $settings.idleMinutes, in: 1...15) {
+                    Text("Tidak aktif selama: \(settings.idleMinutes) menit")
+                }
+                .disabled(!settings.autoPauseWhenIdle)
+                Text("Menit saat kamu tidak aktif tidak dihitung sebagai fokus. Elus naga dengan menggerakkan kursor bolak-balik di atasnya; klik 3× cepat untuk kejutan.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Do Not Disturb") {
                 Toggle("Aktifkan DND otomatis saat fokus", isOn: $settings.dndEnabled)
                 Text("DND menyala saat fokus berjalan dan mati saat fokus selesai, di-stop, atau dijeda. Butuh dua shortcut di app Shortcuts (sekali saja).")
