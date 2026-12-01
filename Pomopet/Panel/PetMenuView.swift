@@ -101,14 +101,22 @@ private struct TaskRow: View {
                         if !focused { commitEdit() }
                     }
             } else {
-                Text(task.title)
-                    .strikethrough(task.isDone)
-                    .foregroundStyle(task.isDone ? Color.secondary : Color.primary)
-                    .fontWeight(isAttached ? .semibold : .regular)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .onTapGesture(count: 2) { startEdit() }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(task.title)
+                        .strikethrough(task.isDone)
+                        .foregroundStyle(task.isDone ? Color.secondary : Color.primary)
+                        .fontWeight(isAttached ? .semibold : .regular)
+                        .lineLimit(2)
+                    let overdue = store.overdueDays(task)
+                    if overdue > 0 {
+                        Text("tertunda \(overdue) hari")
+                            .font(.caption2)
+                            .foregroundStyle(overdue > 3 ? Color.red : Color.orange)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) { startEdit() }
             }
 
             if isAttached {

@@ -5,6 +5,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings: AppSettings
     let notifier: Notifier
+    let dayClock: DayClock
     let taskStore: TaskStore
     let focusLog: FocusLog
     let timer: TimerEngine
@@ -15,8 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let database = AppDatabase.openShared()
         settings = AppSettings()
         notifier = Notifier()
-        taskStore = TaskStore(database: database)
-        focusLog = FocusLog(database: database)
+        dayClock = DayClock(settings: settings)
+        taskStore = TaskStore(database: database, dayClock: dayClock)
+        focusLog = FocusLog(database: database, dayClock: dayClock)
         timer = TimerEngine(settings: settings, focusLog: focusLog, notifier: notifier)
         petController = PetWindowController()
 

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import GRDB
 
@@ -11,10 +12,18 @@ final class FocusLog: ObservableObject {
     @Published private(set) var todaySeconds = 0
 
     private let database: AppDatabase
+    private let dayClock: DayClock
+    private var cancellables = Set<AnyCancellable>()
 
-    init(database: AppDatabase) {
+    init(database: AppDatabase, dayClock: DayClock) {
         self.database = database
+        self.dayClock = dayClock
         reload()
+
+        dayClock.$currentDayStart
+            .dropFirst()
+            .sink { [weak self] start in self?.reload(dayStart: start) }
+            .store(in: &cancellables)
     }
 
     var totalMinutes: Int { totalSeconds / 60 }
@@ -39,7 +48,10 @@ final class FocusLog: ObservableObject {
     }
 
     func reload() {
-        let dayStart = currentDayStart()
+        reload(dayStart: dayClock.currentDayStart)
+    }
+
+    private func reload(dayStart: Date) {
         do {
             let totals = try database.dbQueue.read { db -> [Int] in
                 let total = try Int.fetchOne(db, sql: "SELECT COALESCE(SUM(durationSeconds), 0) FROM focusSession") ?? 0
@@ -53,9 +65,5 @@ final class FocusLog: ObservableObject {
         } catch {
             print("[Pomopet] gagal membaca sesi: \(error)")
         }
-    }
-
-    private func currentDayStart() -> Date {
-        Calendar.current.startOfDay(for: Date())
     }
 }

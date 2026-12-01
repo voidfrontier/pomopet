@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import GRDB
 
@@ -8,12 +9,30 @@ final class TaskStore: ObservableObject {
     @Published private(set) var today: [TaskItem] = []
     @Published private(set) var later: [TaskItem] = []
     @Published var errorMessage: String?
+    /// Tertunda paling lama di list Hari ini (untuk state murung pet).
+    @Published private(set) var maxOverdueDays = 0
 
     private let database: AppDatabase
+    private let dayClock: DayClock
+    private var cancellables = Set<AnyCancellable>()
 
-    init(database: AppDatabase) {
+    init(database: AppDatabase, dayClock: DayClock) {
         self.database = database
+        self.dayClock = dayClock
         reload()
+
+        // Hari berganti (jam 04:00): sembunyikan task selesai kemarin, hitung ulang tertunda.
+        dayClock.$currentDayStart
+            .dropFirst()
+            .sink { [weak self] start in self?.reload(dayStart: start) }
+            .store(in: &cancellables)
+    }
+
+    /// Carry over: task Hari ini yang belum selesai tetap di Hari ini.
+    /// Penandanya: sudah berapa hari sejak task masuk Hari ini.
+    func overdueDays(_ task: TaskItem) -> Int {
+        guard task.list == .today, !task.isDone else { return 0 }
+        return dayClock.daysAgo(task.enteredTodayAt ?? task.createdAt)
     }
 
     func tasks(in list: TaskList) -> [TaskItem] {
@@ -30,12 +49,21 @@ final class TaskStore: ObservableObject {
     }
 
     func reload() {
+        reload(dayStart: dayClock.currentDayStart)
+    }
+
+    /// Task yang selesai sebelum hari ini disembunyikan (tetap tersimpan di DB).
+    private func reload(dayStart: Date) {
         do {
             let all = try database.dbQueue.read { db in
-                try TaskItem.order(Column("sortOrder")).fetchAll(db)
+                try TaskItem
+                    .filter(sql: "completedAt IS NULL OR completedAt >= ?", arguments: [dayStart])
+                    .order(Column("sortOrder"))
+                    .fetchAll(db)
             }
             today = all.filter { $0.list == .today }
             later = all.filter { $0.list == .later }
+            maxOverdueDays = today.map { overdueDays($0) }.max() ?? 0
         } catch {
             report(error)
         }
