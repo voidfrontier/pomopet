@@ -3,6 +3,16 @@ import SwiftUI
 @MainActor
 final class PetViewModel: ObservableObject {
     @Published var bouncing = false
+    /// Menghadap kiri saat jalan ke kiri (sprite dicerminkan).
+    @Published var facingLeft = false
+    /// Sudut putar (derajat) untuk animasi klik 3×.
+    @Published var spinAngle: Double = 0
+
+    func spin() {
+        withAnimation(.easeInOut(duration: 0.6)) {
+            spinAngle += 360
+        }
+    }
 
     /// Reaksi kecil saat pet diklik.
     func poke() {
@@ -34,14 +44,18 @@ struct PetView: View {
                     .font(.system(size: 36))
             } else {
                 TimelineView(.periodic(from: .now, by: duration)) { context in
-                    let index = Int(context.date.timeIntervalSinceReferenceDate / duration) % frames.count
+                    // Mulai dari frame pertama setiap mood berganti.
+                    let elapsed = max(0, context.date.timeIntervalSince(brain.moodChangedAt))
+                    let index = Int(elapsed / duration) % frames.count
                     Image(decorative: frames[index], scale: 1)
                         .resizable()
                         .interpolation(.none)
                         .aspectRatio(contentMode: .fit)
+                        .scaleEffect(x: model.facingLeft ? -1 : 1, y: 1)
                 }
             }
         }
+        .rotation3DEffect(.degrees(model.spinAngle), axis: (x: 0, y: 1, z: 0))
         .scaleEffect(model.bouncing ? 1.1 : 1.0, anchor: .bottom)
         .animation(.spring(response: 0.25, dampingFraction: 0.4), value: model.bouncing)
         .overlay(alignment: .bottom) { countdownBadge }

@@ -7,6 +7,18 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 ## [Unreleased]
 
 ### Added
+- Interaksi pet:
+  - **Dielus**: kursor digerakkan bolak-balik di atas pet (4 kali ganti arah dalam 1,5 detik) memunculkan mood `petted` dengan hati.
+  - **Jalan-jalan**: saat idle, setiap 90–240 detik pet berjalan 40–110 pt menyusuri pinggir layar lalu kembali (mood `walk`, sprite dicerminkan saat ke kiri). Batal saat diklik, digeser, disembunyikan, panel terbuka, atau mood berubah. Bisa dimatikan.
+  - **Menegur + auto-pause**: kalau tidak ada input keyboard/mouse selama N menit (default 5) saat fokus, timer dijeda di titik terakhir kamu aktif (menit idle tidak dihitung), muncul notifikasi, dan pet memakai mood `nudge` (tanda !) sampai fokus dilanjutkan. Bisa dimatikan.
+  - **Klik 3×**: pet berputar lalu bersin api (mood `sneeze`); panel kembali ke keadaan sebelum klik pertama.
+- Sprite baru `petted`, `walk`, `nudge`, `sneeze` untuk ketiga tahap (generator diperluas, kaki bisa diangkat saat jalan).
+- Pengaturan "Interaksi pet".
+
+### Changed
+- Reaksi sesaat (senang, dielus, bersin) memakai satu mekanisme dengan prioritas. Animasi mulai dari frame pertama setiap kali mood berganti.
+
+### Added
 - Do Not Disturb otomatis saat fokus (opsional, default mati): Pomopet menjalankan dua shortcut buatan pengguna lewat `/usr/bin/shortcuts` (`FocusModeController`). DND menyala saat fokus berjalan dan mati saat selesai/stop/jeda atau toggle dimatikan.
 - Pengaturan DND: nama shortcut, tombol Periksa / Tes mulai / Tes selesai / Buka Shortcuts, panduan membuat shortcut.
 - Indikator "Do Not Disturb aktif" di panel timer.

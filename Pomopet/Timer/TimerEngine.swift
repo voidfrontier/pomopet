@@ -12,6 +12,8 @@ enum TimerPhase: Equatable {
 /// - Stop di tengah fokus: menit yang sudah jalan tetap dicatat (kalau ≥ 5 menit).
 /// - Fokus selesai → istirahat mulai otomatis. Fokus berikutnya mulai manual.
 /// - Mac tidur / layar terkunci saat fokus → otomatis pause.
+/// - Tidak ada input keyboard/mouse selama N menit saat fokus → otomatis pause,
+///   dan menit idle itu tidak dihitung.
 /// - Setiap N sesi yang tercatat (≥ 5 menit), istirahatnya istirahat panjang.
 ///   Hitungan sesi di-reset setelah istirahat panjang dan saat ganti hari.
 @MainActor
@@ -22,6 +24,8 @@ final class TimerEngine: ObservableObject {
     @Published private(set) var now = Date()
     @Published var message: String?
     @Published private(set) var isLongBreak = false
+    /// Fokus dijeda otomatis karena pengguna tidak aktif (pet menegur).
+    @Published private(set) var pausedForIdle = false
     /// Sesi fokus tercatat sejak istirahat panjang terakhir / awal hari.
     @Published private(set) var sessionsSinceLongBreak: Int
 
@@ -133,6 +137,7 @@ final class TimerEngine: ObservableObject {
         guard phase != .idle, isPaused else { return }
         runningSince = Date()
         isPaused = false
+        pausedForIdle = false
         now = Date()
         message = nil
     }
@@ -168,6 +173,7 @@ final class TimerEngine: ObservableObject {
     private func reset() {
         phase = .idle
         isLongBreak = false
+        pausedForIdle = false
         isPaused = false
         accumulated = 0
         runningSince = nil
@@ -179,6 +185,13 @@ final class TimerEngine: ObservableObject {
 
     private func tick(_ date: Date) {
         now = date
+        if phase == .focus, !isPaused, settings.autoPauseWhenIdle {
+            let idle = Self.secondsSinceLastInput()
+            if idle >= TimeInterval(max(1, settings.idleMinutes) * 60) {
+                pauseForIdle(idleSeconds: idle)
+                return
+            }
+        }
         guard phase != .idle, runningSince != nil, elapsed(at: date) >= phaseDuration else { return }
 
         switch phase {
@@ -218,6 +231,26 @@ final class TimerEngine: ObservableObject {
     private func setSessionCount(_ count: Int) {
         sessionsSinceLongBreak = count
         UserDefaults.standard.set(count, forKey: Self.countKey)
+    }
+
+    /// Detik sejak input keyboard/mouse terakhir (tidak butuh izin khusus).
+    private static func secondsSinceLastInput() -> TimeInterval {
+        guard let anyInput = CGEventType(rawValue: ~0) else { return 0 }
+        return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)
+    }
+
+    /// Jeda di titik terakhir pengguna aktif, jadi menit idle tidak ikut dihitung.
+    private func pauseForIdle(idleSeconds: TimeInterval) {
+        guard let since = runningSince else { return }
+        let lastActive = Date().addingTimeInterval(-idleSeconds)
+        accumulated += max(0, lastActive.timeIntervalSince(since))
+        runningSince = nil
+        isPaused = true
+        pausedForIdle = true
+        let minutes = Int(idleSeconds / 60)
+        message = "Dijeda: tidak ada aktivitas \(minutes) menit (tidak dihitung)"
+        notifier.post(title: "Hei, masih di sana? 👀",
+                      body: "Fokus dijeda karena tidak ada aktivitas \(minutes) menit. Klik naga lalu Lanjut.")
     }
 
     private func autoPause() {

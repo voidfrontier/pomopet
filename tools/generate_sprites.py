@@ -32,6 +32,10 @@ FLAME_IN = (255, 225, 110, 255)
 CLOUD = (150, 158, 175, 255)
 CLOUD_D = (115, 122, 140, 255)
 SHADOW = (0, 0, 0, 55)
+HEART = (240, 92, 132, 255)
+HEART_HI = (255, 170, 195, 255)
+ALERT = (240, 70, 60, 255)
+DUST = (205, 192, 170, 200)
 
 GREEN = {"base": (112, 202, 122, 255), "shade": (66, 152, 92, 255), "light": (172, 236, 166, 255)}
 BELLY = {"base": (248, 228, 162, 255), "shade": (222, 196, 124, 255), "light": (255, 244, 205, 255)}
@@ -40,7 +44,7 @@ HORN = {"base": (246, 214, 140, 255), "shade": (210, 170, 96, 255), "light": (25
 SHELL = {"base": (248, 240, 222, 255), "shade": (214, 198, 168, 255), "light": (255, 252, 244, 255)}
 SPOT = (124, 200, 132, 255)
 
-MOODS = ["idle", "focus", "sleep", "happy", "sad"]
+MOODS = ["idle", "focus", "sleep", "happy", "sad", "petted", "walk", "nudge", "sneeze"]
 STAGES = ["egg", "baby", "teen"]
 
 # Offset vertikal per frame (bob/hop).
@@ -50,6 +54,10 @@ BOB = {
     "sleep": [0, 0, 1, 1],
     "happy": [0, -2, -3, -1],
     "sad": [1, 1, 1, 1],
+    "petted": [0, -1, 0, -1],
+    "walk": [0, -1, 0, -1],
+    "nudge": [0, -1, 0, -1],
+    "sneeze": [0, 1, -1, 0],
 }
 
 
@@ -101,7 +109,7 @@ def composite(groups):
 
 
 # ---------- Bentuk per tahap ----------
-def build_egg():
+def build_egg(lift=(0, 0)):
     body = Group()
     body.ellipse(16, 19, 8.5, 10.5, SHELL, top_narrow=0.3)
     # bintik hijau
@@ -111,7 +119,7 @@ def build_egg():
     return [body], face
 
 
-def build_baby():
+def build_baby(lift=(0, 0)):
     back = Group()
     back.ellipse(7.5, 19, 3.2, 3.8, WING)
     back.ellipse(24.5, 19, 3.2, 3.8, WING)
@@ -120,15 +128,15 @@ def build_baby():
     front.ellipse(16, 22, 8, 7, GREEN)
     front.ellipse(16, 13, 8.5, 7, GREEN)
     front.ellipse(16, 23.5, 5, 4.5, BELLY)
-    front.ellipse(11.5, 28.5, 2.6, 1.6, GREEN, shade=False)
-    front.ellipse(20.5, 28.5, 2.6, 1.6, GREEN, shade=False)
+    front.ellipse(11.5, 28.5 - lift[0], 2.6, 1.6, GREEN, shade=False)
+    front.ellipse(20.5, 28.5 - lift[1], 2.6, 1.6, GREEN, shade=False)
     horns = Group()
     horns.pixels([(10, 6), (11, 6), (10, 5), (21, 6), (20, 6), (21, 5)], HORN["base"])
     face = {"eyeL": (11, 11), "eyeR": (19, 11), "eyeH": 3, "mouthY": 16, "blushY": 15}
     return [back, front, horns], face
 
 
-def build_teen():
+def build_teen(lift=(0, 0)):
     back = Group()
     # sayap lebih besar, sedikit ke atas
     back.ellipse(6.5, 16, 4.6, 6, WING)
@@ -138,8 +146,8 @@ def build_teen():
     front.ellipse(16, 22, 7, 7.5, GREEN)
     front.ellipse(16, 11.5, 7.5, 6, GREEN)
     front.ellipse(16, 22.5, 4.2, 6, BELLY)
-    front.ellipse(12, 29.5, 2.4, 1.4, GREEN, shade=False)
-    front.ellipse(20, 29.5, 2.4, 1.4, GREEN, shade=False)
+    front.ellipse(12, 29.5 - lift[0], 2.4, 1.4, GREEN, shade=False)
+    front.ellipse(20, 29.5 - lift[1], 2.4, 1.4, GREEN, shade=False)
     horns = Group()
     horns.pixels([(11, 6), (10, 5), (10, 4), (9, 3),
                   (20, 6), (21, 5), (21, 4), (22, 3)], HORN["base"])
@@ -209,7 +217,12 @@ def draw_eyes(canvas, face, mood, frame):
 def draw_mouth(canvas, face, mood):
     y = face["mouthY"]
     cx = 16
-    if mood == "happy":
+    if mood == "o":
+        put(canvas, cx - 1, y, EYE)
+        put(canvas, cx, y, EYE)
+        put(canvas, cx - 1, y + 1, EYE)
+        put(canvas, cx, y + 1, EYE)
+    elif mood == "happy":
         for x in (cx - 2, cx - 1, cx, cx + 1):
             put(canvas, x, y, EYE)
         put(canvas, cx - 1, y + 1, TONGUE)
@@ -273,6 +286,40 @@ def draw_effects(canvas, mood, frame, face):
             put(canvas, fx + dx, fy + dy, FLAME)
         put(canvas, fx, fy + 2, FLAME_IN)
         put(canvas, fx, fy + 3, FLAME_IN)
+    elif mood == "petted":
+        # hati melayang naik
+        hearts = [[(23, 8)], [(4, 7)], [(24, 4), (4, 10)], [(3, 3), (25, 9)]][frame]
+        for hx, hy in hearts:
+            draw_heart(canvas, hx, hy)
+    elif mood == "nudge":
+        # tanda seru berkedip di atas kepala
+        if frame != 3:
+            for dy in (0, 1, 2):
+                put(canvas, 26, 2 + dy, ALERT)
+                put(canvas, 27, 2 + dy, ALERT)
+            put(canvas, 26, 6, ALERT)
+            put(canvas, 27, 6, ALERT)
+    elif mood == "walk":
+        # debu kecil di belakang kaki
+        if frame in (1, 3):
+            x = 8 if frame == 1 else 23
+            put(canvas, x, 30, DUST)
+            put(canvas, x + 1, 29, DUST)
+    elif mood == "sneeze":
+        mx, my = face["mouthX"], face["mouthY"]
+        if frame == 2:
+            # semburan api kecil ke kanan
+            for dx in range(0, 8):
+                for dy in range(-3, 4):
+                    d = ((dx - 3.5) / 4) ** 2 + ((dy + 0.5) / 3) ** 2
+                    if d <= 1:
+                        put(canvas, mx + 2 + dx, my + dy, FLAME_IN if d < 0.35 else FLAME)
+        elif frame == 3:
+            # sisa asap
+            for dx in range(0, 6):
+                for dy in range(-3, 2):
+                    if ((dx - 2.5) / 3) ** 2 + ((dy + 1) / 2.2) ** 2 <= 1:
+                        put(canvas, mx + 5 + dx, my + dy - 1, CLOUD)
     elif mood == "sad":
         # awan mendung kecil + air mata
         for x in range(22, 29):
@@ -287,20 +334,48 @@ def draw_effects(canvas, mood, frame, face):
         put(canvas, ex, ty, TEAR)
 
 
+def draw_heart(canvas, x, y):
+    for dx, dy in [(1, 0), (3, 0), (0, 1), (1, 1), (2, 1), (3, 1), (4, 1),
+                   (1, 2), (2, 2), (3, 2), (2, 3)]:
+        put(canvas, x + dx, y + dy, HEART)
+    put(canvas, x + 1, y + 1, HEART_HI)
+
+
+# Mood baru memakai ekspresi wajah yang sudah ada:
+# (mood mata, mood mulut, mood blush) per frame.
+def face_moods(mood, frame):
+    if mood == "petted":
+        return "happy", "idle", "happy"
+    if mood == "walk":
+        return "walkeyes", "idle", "idle"
+    if mood == "nudge":
+        return "walkeyes", "o", "none"
+    if mood == "sneeze":
+        return ("sleep", "sleep", "none") if frame < 2 else ("walkeyes", "o", "none")
+    return mood, mood, mood
+
+
 # ---------- Render ----------
 def render_frame(stage, mood, frame):
-    groups, face = BUILDERS[stage]()
+    lift = (0, 0)
+    if mood == "walk" and stage != "egg":
+        lift = [(0, 0), (1, 0), (0, 0), (0, 1)][frame]
+    groups, face = BUILDERS[stage](lift=lift)
     canvas = composite(groups)
 
     bob = BOB[mood][frame]
     if stage == "egg" and mood == "idle":
         bob = 0  # telur bergoyang ke samping, tidak naik-turun
-    dx = [0, 1, 0, -1][frame] if stage == "egg" and mood == "idle" else 0
+    wobble = stage == "egg" and mood in ("idle", "walk")
+    dx = [0, 1, 0, -1][frame] if wobble else 0
 
     # wajah digambar sebelum digeser supaya ikut bergerak
-    draw_eyes(canvas, face, mood, frame)
-    draw_mouth(canvas, face, mood)
-    draw_blush(canvas, face, mood)
+    eye_mood, mouth_mood, blush_mood = face_moods(mood, frame)
+    # "walkeyes": mata terbuka tanpa kedip
+    draw_eyes(canvas, face, "idle" if eye_mood == "walkeyes" else eye_mood,
+              0 if eye_mood == "walkeyes" else frame)
+    draw_mouth(canvas, face, mouth_mood)
+    draw_blush(canvas, face, blush_mood)
 
     img = Image.new("RGBA", (SIZE, SIZE), CLEAR)
     # bayangan tetap di tanah
@@ -318,7 +393,9 @@ def render_frame(stage, mood, frame):
     # efek tidak ikut bob
     fx = {}
     draw_effects(fx, mood, frame, {**face,
-                                   "eyeL": (face["eyeL"][0] + dx, face["eyeL"][1] + bob)})
+                                   "eyeL": (face["eyeL"][0] + dx, face["eyeL"][1] + bob),
+                                   "mouthX": 16 + dx,
+                                   "mouthY": face["mouthY"] + bob})
     for (x, y), col in fx.items():
         img.putpixel((x, y), col)
     return img

@@ -14,6 +14,11 @@ final class PetWindowController: NSObject, ObservableObject {
     private let settings: AppSettings
     private var panel: PetPanel?
 
+    // Jalan-jalan
+    private var wanderTask: Task<Void, Never>?
+    private var isWalking = false
+    private var walkHome: NSPoint?
+
     init(brain: PetBrain, timer: TimerEngine, settings: AppSettings) {
         self.brain = brain
         self.timer = timer
@@ -25,15 +30,19 @@ final class PetWindowController: NSObject, ObservableObject {
     var onPetClick: ((NSRect) -> Void)?
     /// Pet mulai digeser atau disembunyikan.
     var onPetMovedOrHidden: (() -> Void)?
+    /// Syarat tambahan dari luar untuk jalan-jalan (mis. panel task tertutup).
+    var canWander: (() -> Bool)?
 
     // MARK: - Public
 
     func show() {
         ensurePanel().orderFrontRegardless()
         isVisible = true
+        startWandering()
     }
 
     func hide() {
+        stopWalk(returnHome: true)
         panel?.orderOut(nil)
         isVisible = false
         onPetMovedOrHidden?()
@@ -44,6 +53,7 @@ final class PetWindowController: NSObject, ObservableObject {
     }
 
     func resetPosition() {
+        stopWalk(returnHome: false)
         onPetMovedOrHidden?()
         PetPositionStore.clear()
         guard let panel else { return }
@@ -61,14 +71,15 @@ final class PetWindowController: NSObject, ObservableObject {
         let hosting = NSHostingView(rootView: PetView(model: model, brain: brain, timer: timer, settings: settings))
         hosting.sizingOptions = []
         let container = PetContainerView(frame: NSRect(origin: .zero, size: Self.petSize), content: hosting)
-        container.onClick = { [weak self, weak p] in
-            guard let self, let p else { return }
-            self.model.poke()
-            self.onPetClick?(p.frame)
+        container.onClick = { [weak self] count in self?.handleClick(count: count) }
+        container.onPetted = { [weak self] in self?.brain.pet() }
+        container.onDragBegan = { [weak self] in
+            self?.stopWalk(returnHome: false)
+            self?.onPetMovedOrHidden?()
         }
-        container.onDragBegan = { [weak self] in self?.onPetMovedOrHidden?() }
         container.onDragEnded = { [weak self] in self?.finishDrag() }
         p.contentView = container
+        p.acceptsMouseMovedEvents = true
 
         NotificationCenter.default.addObserver(
             self,
@@ -79,6 +90,97 @@ final class PetWindowController: NSObject, ObservableObject {
 
         panel = p
         return p
+    }
+
+    // MARK: - Klik
+
+    /// 1× klik: buka/tutup panel. 3× klik cepat: berputar + bersin api
+    /// (panel dikembalikan ke keadaan sebelum klik pertama).
+    private func handleClick(count: Int) {
+        guard let panel else { return }
+        stopWalk(returnHome: true)
+        switch count {
+        case 1:
+            model.poke()
+            onPetClick?(panel.frame)
+        case 3:
+            onPetClick?(panel.frame)
+            model.spin()
+            brain.sneeze()
+        default:
+            break
+        }
+    }
+
+    // MARK: - Jalan-jalan
+
+    private func startWandering() {
+        guard wanderTask == nil else { return }
+        wanderTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Double.random(in: 90...240)))
+                guard let self else { return }
+                await self.wander()
+            }
+        }
+    }
+
+    /// Jalan beberapa langkah menyusuri pinggir layar, berhenti sebentar, lalu pulang.
+    private func wander() async {
+        guard settings.petWanders, isVisible, !isWalking, let panel,
+              brain.canWander, canWander?() ?? true else { return }
+
+        let home = panel.frame.origin
+        let vf = screen(for: panel.frame).visibleFrame
+        let distance = CGFloat.random(in: 40...110)
+        var direction: CGFloat = Bool.random() ? 1 : -1
+        if home.x + direction * distance < vf.minX
+            || home.x + Self.petSize.width + direction * distance > vf.maxX {
+            direction = -direction
+        }
+        let targetX = min(max(home.x + direction * distance, vf.minX), vf.maxX - Self.petSize.width)
+
+        isWalking = true
+        walkHome = home
+        brain.setWalking(true)
+
+        if await walk(toX: targetX) {
+            try? await Task.sleep(for: .seconds(1.2))
+            if isWalking { _ = await walk(toX: home.x) }
+        }
+        stopWalk(returnHome: true)
+    }
+
+    private func walk(toX targetX: CGFloat) async -> Bool {
+        guard let panel else { return false }
+        model.facingLeft = targetX < panel.frame.minX
+        let speed: CGFloat = 30 // pt per detik
+        let tick = 1.0 / 30
+        while isWalking && brain.mood == .walk {
+            let current = panel.frame.origin
+            let remaining = targetX - current.x
+            if abs(remaining) < 1 {
+                panel.setFrameOrigin(NSPoint(x: targetX, y: current.y))
+                return true
+            }
+            let step = min(abs(remaining), speed * tick) * (remaining > 0 ? 1 : -1)
+            panel.setFrameOrigin(NSPoint(x: current.x + step, y: current.y))
+            try? await Task.sleep(for: .milliseconds(33))
+        }
+        return false
+    }
+
+    /// Hentikan jalan-jalan. `returnHome`: kembalikan pet ke posisi sebelum jalan
+    /// (tidak dipakai saat digeser, karena posisi baru ditentukan pengguna).
+    private func stopWalk(returnHome: Bool) {
+        guard isWalking else { return }
+        isWalking = false
+        if returnHome, let home = walkHome, let panel {
+            panel.setFrameOrigin(home)
+        }
+        walkHome = nil
+        model.facingLeft = false
+        brain.setWalking(false)
     }
 
     // MARK: - Drag & snap

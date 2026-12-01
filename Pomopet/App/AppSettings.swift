@@ -15,6 +15,9 @@ final class AppSettings: ObservableObject {
         static let dndEnabled = "settings.dndEnabled"
         static let dndOnShortcut = "settings.dndOnShortcut"
         static let dndOffShortcut = "settings.dndOffShortcut"
+        static let petWanders = "settings.petWanders"
+        static let autoPauseWhenIdle = "settings.autoPauseWhenIdle"
+        static let idleMinutes = "settings.idleMinutes"
     }
 
     static let defaultDndOnShortcut = "Pomopet Fokus Mulai"
@@ -51,6 +54,17 @@ final class AppSettings: ObservableObject {
     @Published var dndOffShortcut: String {
         didSet { defaults.set(dndOffShortcut, forKey: Keys.dndOffShortcut) }
     }
+    /// Pet sesekali jalan-jalan di sepanjang pinggir layar saat santai.
+    @Published var petWanders: Bool {
+        didSet { defaults.set(petWanders, forKey: Keys.petWanders) }
+    }
+    /// Jeda fokus otomatis kalau tidak ada input keyboard/mouse selama `idleMinutes`.
+    @Published var autoPauseWhenIdle: Bool {
+        didSet { defaults.set(autoPauseWhenIdle, forKey: Keys.autoPauseWhenIdle) }
+    }
+    @Published var idleMinutes: Int {
+        didSet { defaults.set(idleMinutes, forKey: Keys.idleMinutes) }
+    }
     /// Jam pergantian hari (0–23). Default 04:00.
     @Published var dayStartHour: Int {
         didSet { defaults.set(dayStartHour, forKey: Keys.dayStartHour) }
@@ -68,6 +82,9 @@ final class AppSettings: ObservableObject {
             Keys.dndEnabled: false,
             Keys.dndOnShortcut: Self.defaultDndOnShortcut,
             Keys.dndOffShortcut: Self.defaultDndOffShortcut,
+            Keys.petWanders: true,
+            Keys.autoPauseWhenIdle: true,
+            Keys.idleMinutes: 5,
         ])
         focusMinutes = defaults.integer(forKey: Keys.focusMinutes)
         breakMinutes = defaults.integer(forKey: Keys.breakMinutes)
@@ -79,5 +96,8 @@ final class AppSettings: ObservableObject {
         dndEnabled = defaults.bool(forKey: Keys.dndEnabled)
         dndOnShortcut = defaults.string(forKey: Keys.dndOnShortcut) ?? Self.defaultDndOnShortcut
         dndOffShortcut = defaults.string(forKey: Keys.dndOffShortcut) ?? Self.defaultDndOffShortcut
+        petWanders = defaults.bool(forKey: Keys.petWanders)
+        autoPauseWhenIdle = defaults.bool(forKey: Keys.autoPauseWhenIdle)
+        idleMinutes = defaults.integer(forKey: Keys.idleMinutes)
     }
 }
