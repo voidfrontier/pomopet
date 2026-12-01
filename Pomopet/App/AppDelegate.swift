@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let focusMode: FocusModeController
     let breakOverlay: BreakOverlayController
     let brain: PetBrain
+    let agentHub: AgentHub
+    private var speechBubble: SpeechBubbleController?
     let petController: PetWindowController
     let taskPanel: TaskPanelController
     let settingsWindow: SettingsWindowController
@@ -32,7 +34,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         focusMode = FocusModeController(timer: timer, settings: settings)
         breakOverlay = BreakOverlayController(timer: timer, settings: settings)
         brain = PetBrain(timer: timer, store: taskStore, focusLog: focusLog, notifier: notifier, sound: sound)
-        petController = PetWindowController(brain: brain, timer: timer, settings: settings)
+        agentHub = AgentHub(settings: settings, timer: timer, brain: brain, sound: sound, notifier: notifier)
+        petController = PetWindowController(brain: brain, timer: timer, settings: settings, agents: agentHub)
 
         let menu = PetMenuView()
             .environmentObject(taskStore)
@@ -40,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(focusLog)
             .environmentObject(settings)
             .environmentObject(focusMode)
+            .environmentObject(agentHub)
         taskPanel = TaskPanelController(store: taskStore, content: AnyView(menu))
 
         let settingsView = SettingsView()
@@ -48,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(brain)
             .environmentObject(focusMode)
             .environmentObject(sound)
+            .environmentObject(agentHub)
         settingsWindow = SettingsWindowController(content: AnyView(settingsView))
         super.init()
 
@@ -65,9 +70,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &cancellables)
     }
 
+    /// URL scheme `pomopet://` (integrasi agent). Didaftarkan sebelum launch selesai
+    /// supaya URL yang membuka app juga tertangkap.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSAppleEventManager.shared().setEventHandler(
+            self,
+            andSelector: #selector(handleGetURL(_:withReplyEvent:)),
+            forEventClass: AEEventClass(kInternetEventClass),
+            andEventID: AEEventID(kAEGetURL)
+        )
+    }
+
+    @objc private func handleGetURL(_ event: NSAppleEventDescriptor, withReplyEvent reply: NSAppleEventDescriptor) {
+        guard let string = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
+              let url = URL(string: string) else { return }
+        agentHub.handle(url)
+    }
+
+    /// Cadangan kalau handler Apple Event di atas diganti oleh SwiftUI.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        urls.forEach { agentHub.handle($0) }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         notifier.requestAuthorization()
         petController.show()
+        speechBubble = SpeechBubbleController(hub: agentHub) { [weak self] in
+            self?.petController.petFrame
+        }
 
         KeyboardShortcuts.onKeyUp(for: .togglePet) { [weak self] in
             self?.petController.toggle()

@@ -8,6 +8,8 @@ struct SettingsView: View {
     @EnvironmentObject private var brain: PetBrain
     @EnvironmentObject private var focusMode: FocusModeController
     @EnvironmentObject private var sound: SoundPlayer
+    @EnvironmentObject private var agents: AgentHub
+    @State private var agentResult: String?
 
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
@@ -98,6 +100,39 @@ struct SettingsView: View {
             }
             .onAppear { sound.refresh() }
 
+            Section("Integrasi agent coding") {
+                Toggle("Terima sinyal dari agent (pomopet://)", isOn: $settings.agentIntegration)
+                Text("Claude Code, Antigravity, atau script lain bisa memberi tahu naga saat agent bekerja, menunggu input, selesai, atau error.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Button(agents.isCLIInstalled ? "Pasang ulang perintah pomopet-agent" : "Pasang perintah pomopet-agent") {
+                        agentResult = agents.installCLI()
+                    }
+                    Button("Salin hooks Claude Code") {
+                        agents.copyClaudeHooks()
+                        agentResult = "✓ Disalin. Tempel bagian \"hooks\" ke ~/.claude/settings.json."
+                    }
+                }
+                HStack {
+                    Text("Tes:").foregroundStyle(.secondary)
+                    Button("Bekerja") { test("working") }
+                    Button("Menunggu") { test("waiting", message: "Butuh izin: npm install") }
+                    Button("Selesai") { test("done", message: "Tests passed ✅") }
+                    Button("Error") { test("error", message: "Build gagal") }
+                }
+                .buttonStyle(.borderless)
+                if let agentResult {
+                    Text(agentResult)
+                        .font(.caption)
+                        .foregroundStyle(agentResult.hasPrefix("✓") ? Color.green : Color.orange)
+                        .textSelection(.enabled)
+                }
+                Link("Panduan integrasi (Claude Code & Antigravity)",
+                     destination: URL(string: "https://github.com/voidfrontier/pomopet/blob/main/docs/AGENTS.md")!)
+                    .font(.caption)
+            }
+
             Section("Do Not Disturb") {
                 Toggle("Aktifkan DND otomatis saat fokus", isOn: $settings.dndEnabled)
                 Text("DND menyala saat fokus berjalan dan mati saat fokus selesai, di-stop, atau dijeda. Butuh dua shortcut di app Shortcuts (sekali saja).")
@@ -181,6 +216,19 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 460, height: 640)
+    }
+
+    private func test(_ state: String, message: String = "") {
+        var components = URLComponents()
+        components.scheme = "pomopet"
+        components.host = "agent"
+        components.queryItems = [
+            URLQueryItem(name: "state", value: state),
+            URLQueryItem(name: "id", value: "tes"),
+            URLQueryItem(name: "name", value: "Agent tes"),
+            URLQueryItem(name: "message", value: message),
+        ]
+        if let url = components.url { agents.handle(url) }
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

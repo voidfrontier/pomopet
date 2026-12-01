@@ -7,12 +7,41 @@ struct PetMenuView: View {
         VStack(spacing: 0) {
             TimerView()
                 .padding(12)
+            AgentListView()
             Divider()
             TaskListView()
         }
         .frame(width: TaskPanelController.size.width, height: TaskPanelController.size.height)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+/// Agent coding yang sedang aktif (dari integrasi `pomopet://agent`).
+private struct AgentListView: View {
+    @EnvironmentObject private var agents: AgentHub
+
+    var body: some View {
+        if !agents.agents.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(agents.agents) { agent in
+                    HStack(spacing: 6) {
+                        Image(systemName: agent.state == .waiting ? "hand.raised.fill" : "gearshape.fill")
+                            .foregroundStyle(agent.state == .waiting ? Color.orange : Color.indigo)
+                        Text(agent.name).lineLimit(1)
+                        Spacer()
+                        Text(agent.state == .waiting ? "menunggu" : "bekerja")
+                            .foregroundStyle(.secondary)
+                        Text(agent.since, style: .timer)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                    .font(.caption)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
+        }
     }
 }
 

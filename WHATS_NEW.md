@@ -4,6 +4,8 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- 🤖 Nagamu kini tahu kalau agent coding sedang bekerja! Pasang integrasi di Pengaturan → Integrasi agent coding. Saat Claude Code menunggu izin, naga menegur. Saat selesai, naga senang dan memberi tahu lewat gelembung bicara.
+
 - ☕ Istirahat tidak terlewat lagi: saat fokus selesai, muncul banner besar di atas layar dan istirahat baru dimulai setelah kamu klik **Mulai istirahat**.
 - 😴 Masih mengetik saat istirahat? Nagamu akan menegur setiap menit.
 - 🖥️ Mau lebih tegas? Pilih **Layar penuh** di Pengaturan → Timer → Peringatan istirahat.

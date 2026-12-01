@@ -30,6 +30,7 @@ struct PetView: View {
     @ObservedObject var brain: PetBrain
     @ObservedObject var timer: TimerEngine
     @ObservedObject var settings: AppSettings
+    @ObservedObject var agents: AgentHub
 
     var body: some View {
         let frames = SpriteLibrary.frames(stage: brain.displayStage, mood: brain.displayMood)
@@ -59,6 +60,7 @@ struct PetView: View {
         .scaleEffect(model.bouncing ? 1.1 : 1.0, anchor: .bottom)
         .animation(.spring(response: 0.25, dampingFraction: 0.4), value: model.bouncing)
         .overlay(alignment: .bottom) { countdownBadge }
+        .overlay(alignment: .topLeading) { agentBadge }
         .frame(width: PetWindowController.petSize.width,
                height: PetWindowController.petSize.height)
     }
@@ -75,6 +77,26 @@ struct PetView: View {
                 .padding(.vertical, 1)
                 .background(Capsule().fill(badgeColor.opacity(0.9)))
                 .overlay(Capsule().stroke(.white.opacity(0.6), lineWidth: 0.5))
+        }
+    }
+
+    /// Status agent coding: roda gigi berputar = bekerja, tangan = menunggu input.
+    @ViewBuilder
+    private var agentBadge: some View {
+        if let state = agents.summary {
+            TimelineView(.animation(minimumInterval: 1.0 / 20, paused: state != .working)) { context in
+                let angle = state == .working
+                    ? context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2) * 180
+                    : 0
+                Image(systemName: state == .waiting ? "hand.raised.fill" : "gearshape.fill")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.white)
+                    .rotationEffect(.degrees(angle))
+                    .frame(width: 16, height: 16)
+                    .background(Circle().fill(state == .waiting ? Color.orange : Color.indigo))
+                    .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 1))
+            }
+            .help(state == .waiting ? "Agent menunggu input" : "Agent sedang bekerja")
         }
     }
 

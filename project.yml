@@ -26,6 +26,10 @@ targets:
     platform: macOS
     sources:
       - path: Pomopet
+        excludes:
+          - Resources/pomopet-agent.sh
+      - path: Pomopet/Resources/pomopet-agent.sh
+        buildPhase: resources
     dependencies:
       - package: GRDB
       - package: KeyboardShortcuts
@@ -35,6 +39,10 @@ targets:
         CFBundleDisplayName: Pomopet
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: local.pomopet.app
+            CFBundleURLSchemes:
+              - pomopet
         LSUIElement: true
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
     settings:
