@@ -7,6 +7,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 ## [Unreleased]
 
 ### Added
+- Do Not Disturb otomatis saat fokus (opsional, default mati): Pomopet menjalankan dua shortcut buatan pengguna lewat `/usr/bin/shortcuts` (`FocusModeController`). DND menyala saat fokus berjalan dan mati saat selesai/stop/jeda atau toggle dimatikan.
+- Pengaturan DND: nama shortcut, tombol Periksa / Tes mulai / Tes selesai / Buka Shortcuts, panduan membuat shortcut.
+- Indikator "Do Not Disturb aktif" di panel timer.
+
+### Changed
+- Jendela Pengaturan bertinggi tetap (640 pt) dan bisa di-scroll.
+
+### Added
 - Sisa waktu timer di bawah pet (badge) dan di menu bar (ikon + countdown), masing-masing bisa dimatikan di Pengaturan.
 - Istirahat panjang: default 15 menit setiap 4 sesi tercatat, keduanya bisa diatur. Hitungan sesi di-reset setelah istirahat panjang dan saat ganti hari, dan ditampilkan di panel ("sesi n/4").
 

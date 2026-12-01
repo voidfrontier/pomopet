@@ -12,7 +12,13 @@ final class AppSettings: ObservableObject {
         static let sessionsBeforeLongBreak = "settings.sessionsBeforeLongBreak"
         static let showTimerUnderPet = "settings.showTimerUnderPet"
         static let showTimerInMenuBar = "settings.showTimerInMenuBar"
+        static let dndEnabled = "settings.dndEnabled"
+        static let dndOnShortcut = "settings.dndOnShortcut"
+        static let dndOffShortcut = "settings.dndOffShortcut"
     }
+
+    static let defaultDndOnShortcut = "Pomopet Fokus Mulai"
+    static let defaultDndOffShortcut = "Pomopet Fokus Selesai"
 
     private let defaults = UserDefaults.standard
 
@@ -35,6 +41,16 @@ final class AppSettings: ObservableObject {
     @Published var showTimerInMenuBar: Bool {
         didSet { defaults.set(showTimerInMenuBar, forKey: Keys.showTimerInMenuBar) }
     }
+    /// Nyalakan Do Not Disturb (lewat app Shortcuts) selama fokus. Default mati.
+    @Published var dndEnabled: Bool {
+        didSet { defaults.set(dndEnabled, forKey: Keys.dndEnabled) }
+    }
+    @Published var dndOnShortcut: String {
+        didSet { defaults.set(dndOnShortcut, forKey: Keys.dndOnShortcut) }
+    }
+    @Published var dndOffShortcut: String {
+        didSet { defaults.set(dndOffShortcut, forKey: Keys.dndOffShortcut) }
+    }
     /// Jam pergantian hari (0–23). Default 04:00.
     @Published var dayStartHour: Int {
         didSet { defaults.set(dayStartHour, forKey: Keys.dayStartHour) }
@@ -49,6 +65,9 @@ final class AppSettings: ObservableObject {
             Keys.sessionsBeforeLongBreak: 4,
             Keys.showTimerUnderPet: true,
             Keys.showTimerInMenuBar: true,
+            Keys.dndEnabled: false,
+            Keys.dndOnShortcut: Self.defaultDndOnShortcut,
+            Keys.dndOffShortcut: Self.defaultDndOffShortcut,
         ])
         focusMinutes = defaults.integer(forKey: Keys.focusMinutes)
         breakMinutes = defaults.integer(forKey: Keys.breakMinutes)
@@ -57,5 +76,8 @@ final class AppSettings: ObservableObject {
         sessionsBeforeLongBreak = defaults.integer(forKey: Keys.sessionsBeforeLongBreak)
         showTimerUnderPet = defaults.bool(forKey: Keys.showTimerUnderPet)
         showTimerInMenuBar = defaults.bool(forKey: Keys.showTimerInMenuBar)
+        dndEnabled = defaults.bool(forKey: Keys.dndEnabled)
+        dndOnShortcut = defaults.string(forKey: Keys.dndOnShortcut) ?? Self.defaultDndOnShortcut
+        dndOffShortcut = defaults.string(forKey: Keys.dndOffShortcut) ?? Self.defaultDndOffShortcut
     }
 }
