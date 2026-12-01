@@ -4,6 +4,8 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- 🐉 Pomopet sekarang punya icon sendiri: si bayi naga, tampil di Finder, Launchpad, dan notifikasi.
+
 ## [0.2.0] - 2026-12-01
 
 - 📦 Pomopet kini punya rilis resmi di GitHub. Update cukup dengan `bash scripts/install-latest.sh`; data task dan riwayat fokusmu tetap aman.

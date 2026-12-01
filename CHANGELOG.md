@@ -6,6 +6,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 
 ## [Unreleased]
 
+### Added
+- Icon app (bayi naga di latar teal) di `Pomopet/Assets.xcassets/AppIcon.appiconset`, dibuat oleh `tools/generate_icon.py`.
+- Workflow Sprites juga mengecek icon sinkron dengan generator (`generate_icon.py --check`).
+
+### Changed
+- `__pycache__/` diabaikan git.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

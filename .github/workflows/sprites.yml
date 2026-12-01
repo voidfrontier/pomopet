@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - tools/generate_sprites.py
+      - tools/generate_icon.py
       - Pomopet/Resources/Sprites/**
+      - Pomopet/Assets.xcassets/**
       - .github/workflows/sprites.yml
 
 permissions:
@@ -13,7 +15,7 @@ permissions:
 
 jobs:
   sprites:
-    name: Sprite sinkron dengan generator
+    name: Sprite & icon sinkron dengan generator
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -23,3 +25,5 @@ jobs:
       - run: pip install pillow
       - name: Bandingkan sprite di repo dengan hasil generator
         run: python3 tools/generate_sprites.py --check
+      - name: Bandingkan icon app dengan hasil generator
+        run: python3 tools/generate_icon.py --check
