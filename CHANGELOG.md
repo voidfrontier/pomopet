@@ -7,6 +7,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 ## [Unreleased]
 
 ### Added
+- Gelembung bicara bergaya pixel art dengan animasi mengetik (~30 karakter/detik) dan bunyi "blip" orisinal (`blip.wav`, dari `tools/generate_blip.py`). Gelembung mengikuti naga saat jalan atau digeser, dan bisa diklik untuk menutup (`BubbleCenter`, `BubbleController`, `PixelBubbleView`).
+- Obrolan naga (`ChatterEngine`): pertanyaan random dengan tombol jawaban (jawaban diingat dan dipakai lagi), fun fact, lelucon, komentar saat jalan-jalan dan awal istirahat, serta komentar kontekstual (larut malam, pagi, menit fokus, task tertunda, list kosong, hampir tumbuh). Diam saat fokus.
+- `Pomopet/Resources/chatter.json` (137 kalimat/pertanyaan), validator `tools/check_chatter.py`, workflow CI **Content**, panduan `docs/CHATTER.md`.
+- Pengaturan → Obrolan naga: nama naga (default "Pomo"), frekuensi (Mati/Jarang/Normal/Cerewet), suara ketik, Ngobrol sekarang, Lupakan jawabanku.
+
+### Changed
+- Gelembung pesan agent memakai gaya pixel dan animasi mengetik yang sama, dengan prioritas di atas obrolan; batas pesan agent naik ke 80 karakter.
+
+### Added
 - Integrasi agent coding lewat URL scheme `pomopet://` (`AgentHub`):
   - `pomopet://agent?state=working|waiting|idle|done|error&id=&name=&message=`, dan `pomopet://react?mood=…` untuk reaksi bebas.
   - Badge status agent di pojok naga (⚙️ bekerja / ✋ menunggu), daftar agent aktif di panel, gelembung bicara untuk `message`.

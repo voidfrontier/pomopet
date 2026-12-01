@@ -9,6 +9,7 @@ struct SettingsView: View {
     @EnvironmentObject private var focusMode: FocusModeController
     @EnvironmentObject private var sound: SoundPlayer
     @EnvironmentObject private var agents: AgentHub
+    @EnvironmentObject private var chatter: ChatterEngine
     @State private var agentResult: String?
 
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -99,6 +100,23 @@ struct SettingsView: View {
                 }
             }
             .onAppear { sound.refresh() }
+
+            Section("Obrolan naga") {
+                TextField("Nama naga", text: $settings.petName)
+                Picker("Seberapa sering ngobrol", selection: $settings.chatterFrequency) {
+                    ForEach(ChatterFrequency.allCases) { Text($0.displayName).tag($0) }
+                }
+                Toggle("Suara ketik", isOn: $settings.chatterBlip)
+                Text("Naga diam saat fokus. Saat santai ia bertanya hal random, memberi fun fact, atau melucu; saat istirahat sekali di awal. Klik gelembung untuk menutupnya.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Button("Ngobrol sekarang") { chatter.talkNow() }
+                    Spacer()
+                    Button("Lupakan jawabanku") { chatter.forgetAnswers() }
+                        .foregroundStyle(.red)
+                }
+            }
 
             Section("Integrasi agent coding") {
                 Toggle("Terima sinyal dari agent (pomopet://)", isOn: $settings.agentIntegration)

@@ -38,6 +38,8 @@ Dependensi (SPM): GRDB.swift, KeyboardShortcuts.
   drag untuk urut ulang, hover → ▶︎ untuk fokus pada task itu.
 - **Timer**: menit fokus dihitung walau di-stop (minimal 5 menit). Istirahat mulai otomatis.
 - **Tumbuh**: telur → bayi (50 menit fokus) → remaja (750 menit).
+- **Obrolan**: naga bertanya, berbagi fun fact, dan melucu lewat gelembung pixel
+  (isi di [chatter.json](Pomopet/Resources/chatter.json), panduan [docs/CHATTER.md](docs/CHATTER.md)).
 - **Agent coding**: Claude Code / Antigravity / script bisa memberi tahu naga lewat `pomopet://`
   (lihat [docs/AGENTS.md](docs/AGENTS.md)).
 - **Interaksi**: elus (kursor bolak-balik di atas naga), klik 3× cepat, naga jalan-jalan saat santai,

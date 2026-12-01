@@ -16,7 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let breakOverlay: BreakOverlayController
     let brain: PetBrain
     let agentHub: AgentHub
-    private var speechBubble: SpeechBubbleController?
+    let bubbles: BubbleCenter
+    let chatter: ChatterEngine
+    private var bubbleController: BubbleController?
     let petController: PetWindowController
     let taskPanel: TaskPanelController
     let settingsWindow: SettingsWindowController
@@ -34,7 +36,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         focusMode = FocusModeController(timer: timer, settings: settings)
         breakOverlay = BreakOverlayController(timer: timer, settings: settings)
         brain = PetBrain(timer: timer, store: taskStore, focusLog: focusLog, notifier: notifier, sound: sound)
-        agentHub = AgentHub(settings: settings, timer: timer, brain: brain, sound: sound, notifier: notifier)
+        bubbles = BubbleCenter()
+        agentHub = AgentHub(settings: settings, timer: timer, brain: brain, sound: sound,
+                            notifier: notifier, bubbles: bubbles)
+        chatter = ChatterEngine(settings: settings, timer: timer, brain: brain, store: taskStore,
+                                focusLog: focusLog, bubbles: bubbles)
         petController = PetWindowController(brain: brain, timer: timer, settings: settings, agents: agentHub)
 
         let menu = PetMenuView()
@@ -53,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(focusMode)
             .environmentObject(sound)
             .environmentObject(agentHub)
+            .environmentObject(chatter)
         settingsWindow = SettingsWindowController(content: AnyView(settingsView))
         super.init()
 
@@ -62,6 +69,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         petController.onPetMovedOrHidden = { [weak self] in
             self?.taskPanel.close()
         }
+        // Naga disembunyikan → gelembung ikut hilang.
+        petController.$isVisible
+            .filter { !$0 }
+            .sink { [weak self] _ in self?.bubbles.dismiss() }
+            .store(in: &cancellables)
         petController.canWander = { [weak self] in
             !(self?.taskPanel.isShown ?? false)
         }
@@ -95,9 +107,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         notifier.requestAuthorization()
         petController.show()
-        speechBubble = SpeechBubbleController(hub: agentHub) { [weak self] in
+        bubbleController = BubbleController(center: bubbles, sound: sound) { [weak self] in
             self?.petController.petFrame
         }
+        chatter.greet()
 
         KeyboardShortcuts.onKeyUp(for: .togglePet) { [weak self] in
             self?.petController.toggle()

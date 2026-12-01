@@ -15,11 +15,6 @@ struct AgentInfo: Identifiable, Equatable {
     var updatedAt: Date
 }
 
-struct SpeechBubble: Equatable {
-    let id = UUID()
-    let text: String
-}
-
 /// Menerima sinyal dari app lain lewat URL scheme `pomopet://`:
 ///
 ///     pomopet://agent?state=working|waiting|idle|done|error&id=…&name=…&message=…
@@ -31,22 +26,22 @@ final class AgentHub: ObservableObject {
     @Published private(set) var agents: [AgentInfo] = []
     /// Ringkasan untuk badge pet: menunggu > bekerja > nil.
     @Published private(set) var summary: AgentState?
-    @Published private(set) var bubble: SpeechBubble?
 
     /// Agent tanpa update selama ini dianggap mati/crash dan dihapus.
     static let staleAfter: TimeInterval = 10 * 60
-    private static let bubbleSeconds: TimeInterval = 6
-    private static let maxMessageLength = 60
+    private static let maxMessageLength = 80
 
     private let settings: AppSettings
     private let timer: TimerEngine
     private let brain: PetBrain
     private let sound: SoundPlayer
     private let notifier: Notifier
-    private var bubbleTask: Task<Void, Never>?
+    private let bubbles: BubbleCenter
     private var cancellables = Set<AnyCancellable>()
 
-    init(settings: AppSettings, timer: TimerEngine, brain: PetBrain, sound: SoundPlayer, notifier: Notifier) {
+    init(settings: AppSettings, timer: TimerEngine, brain: PetBrain, sound: SoundPlayer,
+         notifier: Notifier, bubbles: BubbleCenter) {
+        self.bubbles = bubbles
         self.settings = settings
         self.timer = timer
         self.brain = brain
@@ -149,15 +144,9 @@ final class AgentHub: ObservableObject {
         say(message ?? "Ada error ⚠️")
     }
 
-    /// Gelembung bicara singkat di samping pet.
+    /// Gelembung bicara di atas pet (prioritas di atas obrolan naga).
     func say(_ text: String) {
-        bubble = SpeechBubble(text: String(text.prefix(Self.maxMessageLength)))
-        bubbleTask?.cancel()
-        bubbleTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.bubbleSeconds))
-            guard !Task.isCancelled else { return }
-            self?.bubble = nil
-        }
+        bubbles.show(BubbleContent(text: String(text.prefix(Self.maxMessageLength)), priority: .agent))
     }
 
     // MARK: - Daftar agent

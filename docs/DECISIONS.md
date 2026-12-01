@@ -49,3 +49,10 @@ Disepakati 2026-12-01.
 - Setelah fokus selesai, istirahat menunggu konfirmasi (fase `breakReady`), default aktif.
 - Peringatan default: banner persisten di tengah atas layar; opsi layar penuh (Lewati aktif setelah 10 detik).
 - Kalau masih ada input saat istirahat / menunggu konfirmasi: tegur paling sering sekali per menit (suara menegur, pet !, banner 5 detik).
+
+## Obrolan naga (2026-12-01)
+- Sumber kalimat: daftar bawaan `chatter.json` (offline). AI (Claude API) bisa jadi opsi nanti.
+- Bahasa Indonesia santai, boleh campur Inggris. Nama default "Pomo", gaya polos-lucu, kadang sok tahu.
+- Pertanyaan dengan tombol jawaban; jawaban diingat untuk followup.
+- Frekuensi default 8–20 menit saat santai; diam saat fokus; satu kalimat di awal istirahat; komentar saat jalan-jalan; komentar kontekstual.
+- Klik gelembung = tutup. Mengetik ~30 karakter/detik dengan blip (bisa dimatikan). Maks 100 karakter. Gaya pixel art, juga untuk pesan agent.
