@@ -6,6 +6,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-01
+
 ### Added
 - Gelembung bicara bergaya pixel art dengan animasi mengetik (~30 karakter/detik) dan bunyi "blip" orisinal (`blip.wav`, dari `tools/generate_blip.py`). Gelembung mengikuti naga saat jalan atau digeser, dan bisa diklik untuk menutup (`BubbleCenter`, `BubbleController`, `PixelBubbleView`).
 - Obrolan naga (`ChatterEngine`): pertanyaan random dengan tombol jawaban (jawaban diingat dan dipakai lagi), fun fact, lelucon, komentar saat jalan-jalan dan awal istirahat, serta komentar kontekstual (larut malam, pagi, menit fokus, task tertunda, list kosong, hampir tumbuh). Diam saat fokus.

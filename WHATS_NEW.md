@@ -4,6 +4,8 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-01
+
 - 💬 Pomo sekarang bisa ngobrol! Ia mengetik di gelembung pixel, suka bertanya hal random (jawab dengan tombol, ia akan ingat), berbagi fun fact, dan melempar lelucon. Saat fokus ia diam.
 - 🐾 Saat jalan-jalan dan di awal istirahat, Pomo juga suka berkomentar.
 - ⚙️ Ganti nama naga dan atur seberapa cerewet ia di Pengaturan → Obrolan naga.
