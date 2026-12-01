@@ -79,6 +79,7 @@ struct PetView: View {
     }
 
     private var badgeColor: Color {
+        if timer.phase == .breakReady { return .pink }
         if timer.isPaused { return .gray }
         return timer.phase == .focus ? .orange : .teal
     }

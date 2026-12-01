@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let focusLog: FocusLog
     let timer: TimerEngine
     let focusMode: FocusModeController
+    let breakOverlay: BreakOverlayController
     let brain: PetBrain
     let petController: PetWindowController
     let taskPanel: TaskPanelController
@@ -29,6 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         focusLog = FocusLog(database: database, dayClock: dayClock)
         timer = TimerEngine(settings: settings, focusLog: focusLog, notifier: notifier, sound: sound, dayClock: dayClock)
         focusMode = FocusModeController(timer: timer, settings: settings)
+        breakOverlay = BreakOverlayController(timer: timer, settings: settings)
         brain = PetBrain(timer: timer, store: taskStore, focusLog: focusLog, notifier: notifier, sound: sound)
         petController = PetWindowController(brain: brain, timer: timer, settings: settings)
 

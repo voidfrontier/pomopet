@@ -4,6 +4,10 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- ☕ Istirahat tidak terlewat lagi: saat fokus selesai, muncul banner besar di atas layar dan istirahat baru dimulai setelah kamu klik **Mulai istirahat**.
+- 😴 Masih mengetik saat istirahat? Nagamu akan menegur setiap menit.
+- 🖥️ Mau lebih tegas? Pilih **Layar penuh** di Pengaturan → Timer → Peringatan istirahat.
+
 ## [1.0.0] - 2026-12-01
 
 - 🔊 Pomopet kini bersuara! "Box box" saat istirahat, alarm saat istirahat habis, "bruh" saat dielus, dan masih banyak lagi. Coba, ganti, atau matikan semuanya di Pengaturan → Suara.

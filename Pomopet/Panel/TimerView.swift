@@ -65,6 +65,10 @@ struct TimerView: View {
             case .focus:
                 Button(timer.isPaused ? "Lanjut" : "Jeda") { timer.togglePause() }
                 Button("Stop") { timer.stop() }
+            case .breakReady:
+                Button("Mulai istirahat") { timer.startBreak() }
+                    .buttonStyle(.borderedProminent)
+                Button("Lewati") { timer.skipBreak() }
             case .breakTime:
                 Button(timer.isPaused ? "Lanjut" : "Jeda") { timer.togglePause() }
                 Button("Lewati") { timer.skipBreak() }
@@ -77,6 +81,7 @@ struct TimerView: View {
         switch timer.phase {
         case .idle: return "Siap fokus"
         case .focus: return timer.isPaused ? "Fokus (dijeda)" : "Fokus"
+        case .breakReady: return timer.isLongBreak ? "Waktunya istirahat panjang ☕" : "Waktunya istirahat ☕"
         case .breakTime:
             let name = timer.isLongBreak ? "Istirahat panjang" : "Istirahat"
             return timer.isPaused ? "\(name) (dijeda)" : name

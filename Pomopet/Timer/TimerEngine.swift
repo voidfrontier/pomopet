@@ -4,13 +4,18 @@ import Combine
 enum TimerPhase: Equatable {
     case idle
     case focus
+    /// Fokus selesai, menunggu konfirmasi "Mulai istirahat".
+    case breakReady
     case breakTime
 }
 
 /// Timer pomodoro.
 /// - Pause tidak mengakhiri sesi; yang dihitung hanya waktu aktif.
 /// - Stop di tengah fokus: menit yang sudah jalan tetap dicatat (kalau ≥ 5 menit).
-/// - Fokus selesai → istirahat mulai otomatis. Fokus berikutnya mulai manual.
+/// - Fokus selesai → menunggu konfirmasi istirahat (atau langsung mulai kalau
+///   konfirmasi dimatikan). Fokus berikutnya mulai manual.
+/// - Saat istirahat (atau menunggu konfirmasi) tapi masih ada input keyboard/mouse,
+///   `breakNag` dikirim paling sering sekali per menit.
 /// - Mac tidur / layar terkunci saat fokus → otomatis pause.
 /// - Tidak ada input keyboard/mouse selama N menit saat fokus → otomatis pause,
 ///   dan menit idle itu tidak dihitung.
@@ -26,6 +31,12 @@ final class TimerEngine: ObservableObject {
     @Published private(set) var isLongBreak = false
     /// Fokus dijeda otomatis karena pengguna tidak aktif (pet menegur).
     @Published private(set) var pausedForIdle = false
+    /// Teguran "istirahat dulu" (pet, banner, suara).
+    let breakNag = PassthroughSubject<Void, Never>()
+    private var lastNagAt: Date?
+    private static let nagInterval: TimeInterval = 60
+    /// Input terakhir lebih baru dari ini = dianggap masih bekerja.
+    private static let activeWithin: TimeInterval = 10
     /// Sesi fokus tercatat sejak istirahat panjang terakhir / awal hari.
     @Published private(set) var sessionsSinceLongBreak: Int
 
@@ -121,7 +132,7 @@ final class TimerEngine: ObservableObject {
         switch phase {
         case .idle: startFocus(taskId: taskId)
         case .focus: self.taskId = taskId
-        case .breakTime: break
+        case .breakReady, .breakTime: break
         }
     }
 
@@ -156,8 +167,17 @@ final class TimerEngine: ObservableObject {
         reset()
     }
 
+    /// Konfirmasi istirahat setelah fokus selesai.
+    func startBreak() {
+        guard phase == .breakReady else { return }
+        let long = isLongBreak
+        begin(.breakTime, minutes: Int(phaseDuration / 60))
+        isLongBreak = long
+        sound.play(.breakStart)
+    }
+
     func skipBreak() {
-        guard phase == .breakTime else { return }
+        guard phase == .breakTime || phase == .breakReady else { return }
         if isLongBreak { setSessionCount(0) }
         reset()
     }
@@ -165,6 +185,7 @@ final class TimerEngine: ObservableObject {
     // MARK: - Internal
 
     private func begin(_ newPhase: TimerPhase, minutes: Int) {
+        lastNagAt = Date()
         phase = newPhase
         phaseDuration = TimeInterval(minutes * 60)
         accumulated = 0
@@ -195,6 +216,7 @@ final class TimerEngine: ObservableObject {
                 return
             }
         }
+        checkBreakNag(date)
         guard phase != .idle, runningSince != nil, elapsed(at: date) >= phaseDuration else { return }
 
         switch phase {
@@ -202,16 +224,22 @@ final class TimerEngine: ObservableObject {
             recordFocus(seconds: phaseDuration, completed: true)
             let long = sessionsSinceLongBreak >= max(1, settings.sessionsBeforeLongBreak)
             let minutes = long ? settings.longBreakMinutes : settings.breakMinutes
-            notifier.post(title: "Fokus selesai 🎉",
-                          body: long
-                            ? "Kamu sudah \(sessionsSinceLongBreak) sesi. Istirahat panjang \(minutes) menit!"
-                            : "Istirahat \(minutes) menit dulu.",
-                          silent: sound.isEnabled)
-            sound.playSequence([.focusDone, .breakStart])
+            let title = "Fokus selesai 🎉"
+            var body = long
+                ? "Kamu sudah \(sessionsSinceLongBreak) sesi. Istirahat panjang \(minutes) menit!"
+                : "Istirahat \(minutes) menit dulu."
             taskId = nil
             sessionStartedAt = nil
-            begin(.breakTime, minutes: minutes)
-            isLongBreak = long
+            if settings.confirmBreak {
+                body += " Klik \"Mulai istirahat\"."
+                waitForBreak(minutes: minutes, long: long)
+                sound.play(.focusDone)
+            } else {
+                begin(.breakTime, minutes: minutes)
+                isLongBreak = long
+                sound.playSequence([.focusDone, .breakStart])
+            }
+            postAfterDND(title: title, body: body)
         case .breakTime:
             notifier.post(title: isLongBreak ? "Istirahat panjang selesai" : "Istirahat selesai",
                           body: "Siap fokus lagi? Klik pet untuk mulai.",
@@ -219,9 +247,46 @@ final class TimerEngine: ObservableObject {
             sound.play(.breakDone)
             if isLongBreak { setSessionCount(0) }
             reset()
-        case .idle:
+        case .idle, .breakReady:
             break
         }
+    }
+
+    private func waitForBreak(minutes: Int, long: Bool) {
+        lastNagAt = Date()
+        phase = .breakReady
+        phaseDuration = TimeInterval(minutes * 60)
+        accumulated = 0
+        runningSince = nil
+        isPaused = false
+        pausedForIdle = false
+        isLongBreak = long
+        now = Date()
+    }
+
+    /// Saat DND otomatis aktif, shortcut "Selesai" butuh ~1 detik untuk mematikan DND.
+    /// Notifikasi ditunda supaya tidak tertelan DND.
+    private func postAfterDND(title: String, body: String) {
+        let silent = sound.isEnabled
+        guard settings.dndEnabled else {
+            notifier.post(title: title, body: body, silent: silent)
+            return
+        }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            self?.notifier.post(title: title, body: body, silent: silent)
+        }
+    }
+
+    private func checkBreakNag(_ date: Date) {
+        guard settings.nagDuringBreak else { return }
+        let resting = phase == .breakReady || (phase == .breakTime && !isPaused)
+        guard resting else { return }
+        if let last = lastNagAt, date.timeIntervalSince(last) < Self.nagInterval { return }
+        guard Self.secondsSinceLastInput() < Self.activeWithin else { return }
+        lastNagAt = date
+        sound.play(.nudge)
+        breakNag.send()
     }
 
     private func recordFocus(seconds: TimeInterval, completed: Bool) {

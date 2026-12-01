@@ -31,6 +31,7 @@ private struct MenuBarLabel: View {
     }
 
     private var icon: String {
+        if timer.phase == .breakReady { return "bell.badge.fill" }
         if timer.isPaused { return "pause.fill" }
         return timer.phase == .focus ? "flame.fill" : "cup.and.saucer.fill"
     }
