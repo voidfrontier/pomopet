@@ -26,6 +26,11 @@ struct ChatterContent: Decodable {
         var overdue: [String] = []
         var emptyToday: [String] = []
         var nearGrowth: [String] = []
+        var streak: [String] = []
+        var streakAtRisk: [String] = []
+        var longSession: [String] = []
+        var allDone: [String] = []
+        var weekend: [String] = []
     }
 
     var greetings: [String] = []

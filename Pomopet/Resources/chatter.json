@@ -4,7 +4,13 @@
     "Hai hai! Yuk mulai pelan-pelan aja.",
     "Aku udah bangun! Kamu udah siap?",
     "Selamat datang lagi! Aku kangen. Eh, nggak kok. Dikit.",
-    "{name} hadir! Hari ini kita taklukkan list-nya 💪"
+    "{name} hadir! Hari ini kita taklukkan list-nya 💪",
+    "{name} melapor untuk tugas! 🫡",
+    "Aku udah manasin api. Siap fokus? 🔥",
+    "Kamu datang! Hari ini pasti seru.",
+    "Hai! Aku jaga di sini, kamu fokus aja ya.",
+    "Yuk, satu pomodoro dulu. Sisanya nanti dipikir 🍅",
+    "Selamat datang! Tarik napas dulu, baru gas 🌬️"
   ],
   "facts": [
     "Fun fact: teknik Pomodoro dinamai dari timer dapur berbentuk tomat 🍅",
@@ -44,7 +50,27 @@
     "Fun fact: Grace Hopper yang mempopulerkan istilah 'debugging'.",
     "Fun fact: kode Apollo 11 kalau dicetak, tumpukannya setinggi Margaret Hamilton 🚀",
     "Fun fact: satu sendok teh materi bintang neutron beratnya miliaran ton.",
-    "Fun fact: satu hari Merkurius (pagi ke pagi) lebih lama dari satu tahunnya."
+    "Fun fact: satu hari Merkurius (pagi ke pagi) lebih lama dari satu tahunnya.",
+    "Fun fact: sidik jari koala sangat mirip sidik jari manusia 🐨",
+    "Fun fact: berang-berang laut suka berpegangan tangan saat tidur biar nggak hanyut 🦦",
+    "Fun fact: lebah madu memberi tahu letak bunga lewat 'tarian goyang' 🐝",
+    "Fun fact: flamingo berwarna pink karena makanannya 🦩",
+    "Fun fact: hiu sudah ada di Bumi sebelum pohon pertama muncul 🦈",
+    "Fun fact: cahaya Matahari butuh sekitar 8 menit untuk sampai ke Bumi ☀️",
+    "Fun fact: Bulan nggak punya angin, jadi jejak kaki astronot bisa awet sangat lama 👣",
+    "Fun fact: Danau Toba terbentuk dari letusan supervulkan sekitar 74.000 tahun lalu 🌋",
+    "Fun fact: Rafflesia arnoldii, bunga tunggal terbesar di dunia, tumbuh di Indonesia 🌺",
+    "Fun fact: 'orangutan' berasal dari bahasa Melayu: orang hutan 🦧",
+    "Fun fact: Thomas Edison sudah memakai istilah 'bug' untuk masalah teknis di tahun 1870-an.",
+    "Fun fact: mouse komputer pertama buatan Douglas Engelbart bodinya dari kayu 🖱️",
+    "Fun fact: Ada Lovelace menulis algoritma untuk mesin hitung di tahun 1843.",
+    "Fun fact: nama Bluetooth diambil dari Harald Bluetooth, raja Denmark abad ke-10.",
+    "Fun fact: logo Bluetooth itu gabungan dua huruf rune, inisial Harald Bluetooth ᚼᛒ",
+    "Fun fact: Python (1991) lebih tua dari Java (1995) 🐍",
+    "Fun fact: kopi itu biji dari buah kopi, yang warnanya merah saat matang ☕",
+    "Fun fact: kata 'tomat' berasal dari bahasa Nahuatl, 'tomatl' 🍅",
+    "Fun fact: coba bersenandung sambil menutup hidung. Nggak bisa kan? 🤭",
+    "Fun fact: kuda nil nggak berenang; mereka berjalan dan melompat di dasar air 🦛"
   ],
   "jokes": [
     "Kenapa programmer suka dark mode? Soalnya bug suka cahaya 🐛💡",
@@ -70,7 +96,21 @@
     "Kenapa git suka galau? Kebanyakan konflik 😵",
     "Rekursi: lihat kalimat 'rekursi'.",
     "Cara cepat bikin bug: bilang 'tinggal dikit lagi kok'.",
-    "Aku pernah coba diet, tapi apiku bilang butuh bahan bakar 🍖"
+    "Aku pernah coba diet, tapi apiku bilang butuh bahan bakar 🍖",
+    "Kenapa Superman bajunya ada huruf S? Soalnya kalau M kekecilan 🦸",
+    "Ayam apa yang paling besar? Ayam semesta 🐔",
+    "Kota apa yang warganya bapak-bapak semua? Balikpapan 👨",
+    "Kenapa naga nggak pernah telat? Soalnya selalu on fire 🔥",
+    "Commit message favoritku: 'fix'. Yang kedua: 'fix beneran' 🙃",
+    "Aku mau pakai regex buat satu masalah. Sekarang masalahku ada dua 😵‍💫",
+    "Dua hal tersulit di programming: cache invalidation, naming, dan off-by-one.",
+    "'Nanti aku rapikan kodenya.' Dan lahirlah legacy code 👶",
+    "Menengahkan div: tantangan terbesar umat manusia 🧘",
+    "Aku nggak tidur kok, cuma lagi sleep(8 * 3600) 😴",
+    "99 bug di kode. Fix satu, compile ulang… sekarang 127 bug 🐛",
+    "Kenapa programmer bingung di kamar mandi? Sampo: 'busakan, bilas, ulangi' 🔁",
+    "Telurku belum menetas jadi naga dewasa. Masih versi beta 🥚",
+    "Kenapa naga nggak main petak umpet? Asapnya ketahuan terus 💨"
   ],
   "walk": [
     "Jalan-jalan dulu ah~",
@@ -84,7 +124,15 @@
     "Cek keamanan wilayah… aman!",
     "Lalala~ 🎶",
     "Jangan lihat, aku lagi latihan catwalk.",
-    "Langkah kecil, tetap maju 🐾"
+    "Langkah kecil, tetap maju 🐾",
+    "Ekorku ikut jalan juga, lho 🐉",
+    "Pemanasan sayap… belum bisa terbang sih.",
+    "Mencari harta karun di pojok layar 💎",
+    "Jalan santai, nggak usah buru-buru.",
+    "Ada jendela apa aja nih? 🪟",
+    "Satu, dua, satu, dua 🎵",
+    "Mau lihat dock dari dekat.",
+    "Eh, tadi ada piksel nyasar di sini…"
   ],
   "breakStart": [
     "Istirahat! Berdiri dan stretching sebentar yuk 🙆",
@@ -93,7 +141,15 @@
     "Tarik napas… buang… Enak kan?",
     "Waktunya rebahan virtual. Aku duluan 😴",
     "Gerakin bahu, putar leher pelan-pelan~",
-    "Istirahat itu bagian dari kerja, bukan bolos 😌"
+    "Istirahat itu bagian dari kerja, bukan bolos 😌",
+    "Lepas mouse sebentar, tanganmu juga butuh libur 🖐️",
+    "Coba lihat ke luar jendela. Ada langit di sana ☁️",
+    "Ambil minum ke dapur, sekalian jalan sebentar 🚶",
+    "Kedip pelan 10 kali. Mata lega 😌",
+    "Tutup mata, hitung sampai 10. Santai…",
+    "Kerja bagus! Sekarang istirahat beneran, jangan cek chat kerja 🙅",
+    "Berdiri, jinjit, turun. Ulangi 10 kali. Betis senang 🦵",
+    "Istirahat dulu. Kerjaannya nggak bakal kabur kok 😉"
   ],
   "questions": [
     {
@@ -276,6 +332,90 @@
         { "id": "asin", "label": "🍟 Asin", "reply": "Kriuk-kriuk sambil ngoding 😋" },
         { "id": "buah", "label": "🍎 Buah", "reply": "Sehat banget! Aku iri." }
       ]
+    },
+    {
+      "id": "pedas",
+      "text": "Kamu tim pedas atau tim nggak kuat pedas?",
+      "choices": [
+        { "id": "pedas", "label": "🌶️ Pedas", "reply": "Makin pedas makin semangat! 🔥" },
+        { "id": "nggak", "label": "🥛 Nggak kuat", "reply": "Aman, aku juga cuma kuat api, bukan cabai 😅" }
+      ]
+    },
+    {
+      "id": "martabak",
+      "text": "Martabak manis atau martabak telur?",
+      "choices": [
+        { "id": "manis", "label": "🍫 Manis", "reply": "Cokelat keju, pilihan orang bijak 🧀" },
+        { "id": "telur", "label": "🥚 Telur", "reply": "Gurih dan kenyang! Aku setuju 😋" }
+      ]
+    },
+    {
+      "id": "gorengan",
+      "text": "Gorengan favoritmu yang mana?",
+      "choices": [
+        { "id": "bakwan", "label": "🥬 Bakwan", "reply": "Bakwan + cabai rawit = sempurna 🌶️" },
+        { "id": "tahu", "label": "Tahu isi", "reply": "Tahu isi, isinya kebahagiaan 🥹" },
+        { "id": "pisang", "label": "🍌 Pisang goreng", "reply": "Manis dan hangat, cocok buat istirahat 🍌" }
+      ]
+    },
+    {
+      "id": "tempat_kerja",
+      "text": "Paling enak kerja di mana?",
+      "choices": [
+        { "id": "rumah", "label": "🏠 Rumah", "reply": "Rumah = kantor tanpa macet 🏠" },
+        { "id": "kafe", "label": "☕ Kafe", "reply": "Kafe + headset = mode fokus 🎧" },
+        { "id": "kantor", "label": "🏢 Kantor", "reply": "Ada temen ngobrol pas istirahat. Asik!" }
+      ]
+    },
+    {
+      "id": "urutan_task",
+      "text": "Biasanya kamu kerjain task yang susah dulu atau yang gampang dulu?",
+      "choices": [
+        { "id": "susah", "label": "🐸 Susah dulu", "reply": "Makan kodoknya dulu! Respek 🐸" },
+        { "id": "gampang", "label": "🍰 Gampang dulu", "reply": "Pemanasan dulu biar momentum jalan 🚀" }
+      ]
+    },
+    {
+      "id": "peliharaan",
+      "text": "Kamu punya hewan peliharaan?",
+      "choices": [
+        { "id": "punya", "label": "🐾 Punya", "reply": "Salam dari {name} buat dia ya! 🐾" },
+        { "id": "belum", "label": "Belum", "reply": "Sekarang kamu punya aku 🐉" }
+      ]
+    },
+    {
+      "id": "notif_hp",
+      "text": "Notifikasi HP kamu dimatikan pas fokus?",
+      "choices": [
+        { "id": "iya", "label": "📵 Iya", "reply": "Mantap, fokus tanpa gangguan 🧘" },
+        { "id": "nggak", "label": "🔔 Nggak", "reply": "Coba silent-kan sekali, rasain bedanya 📵" }
+      ]
+    },
+    {
+      "id": "snooze",
+      "text": "Tadi pagi kamu snooze alarm berapa kali?",
+      "choices": [
+        { "id": "nol", "label": "0 😎", "reply": "Disiplin banget! Aku kagum 🫡" },
+        { "id": "dikit", "label": "1–2", "reply": "Masih wajar kok. Manusiawi 😌" },
+        { "id": "banyak", "label": "Banyak 😅", "reply": "Alarm kamu pasti capek. Peluk buat alarmnya 🫂" }
+      ]
+    },
+    {
+      "id": "game",
+      "text": "Kamu suka main game?",
+      "choices": [
+        { "id": "suka", "label": "🎮 Suka", "reply": "Asik! Habis kerja main bareng ya 🎮" },
+        { "id": "jarang", "label": "Jarang", "reply": "Nggak apa-apa, aku juga cuma main jalan-jalan 🐾" }
+      ]
+    },
+    {
+      "id": "olahraga",
+      "text": "Olahraga favoritmu apa?",
+      "choices": [
+        { "id": "lari", "label": "🏃 Lari", "reply": "Lari pagi bikin otak segar! 🏃" },
+        { "id": "sepeda", "label": "🚴 Sepeda", "reply": "Gowes! Jangan lupa helm ya 🚴" },
+        { "id": "jempol", "label": "📱 Olahraga jempol", "reply": "Hehe, itu juga gerak kok. Dikit 😆" }
+      ]
     }
   ],
   "followups": [
@@ -291,36 +431,83 @@
     { "requires": { "gunung_pantai": "pantai" }, "text": "Kangen pantai nggak? 🏖️" },
     { "requires": { "gunung_pantai": "gunung" }, "text": "Bayangin udara gunung… segar ya ⛰️" },
     { "requires": { "musik": "musik" }, "text": "Lagu apa yang lagi diputer? Pasti enak 🎧" },
-    { "requires": { "camilan": "manis" }, "text": "Jangan kebanyakan gula ya, nanti ngantuk 🍫" }
+    { "requires": { "camilan": "manis" }, "text": "Jangan kebanyakan gula ya, nanti ngantuk 🍫" },
+    { "requires": { "pedas": "pedas" }, "text": "Pecinta pedas, jangan lupa minum air ya 🌶️💧" },
+    { "requires": { "urutan_task": "susah" }, "text": "Kamu tim 'susah dulu'. Udah pilih yang paling berat hari ini? 🐸" },
+    { "requires": { "urutan_task": "gampang" }, "text": "Mulai dari yang gampang dulu yuk, biar momentum jalan 🚀" },
+    { "requires": { "tempat_kerja": "kafe" }, "text": "Lagi di kafe? Pesan apa hari ini? ☕" },
+    { "requires": { "peliharaan": "punya" }, "text": "Peliharaanmu udah dikasih makan? 🐾" },
+    { "requires": { "notif_hp": "nggak" }, "text": "Notif HP masih nyala? Coba silent-kan pas fokus berikutnya 📵" },
+    { "requires": { "tidur": "kurang" }, "text": "Kamu pernah bilang kurang tidur. Malam ini tidur lebih awal ya 😴" },
+    { "requires": { "minum_air": "kurang" }, "text": "Kamu pernah bilang kurang minum. Udah minum lagi? 💧" },
+    { "requires": { "stretching": "belum" }, "text": "Putar pergelangan tangan sebentar yuk, biar nggak pegal 🖐️" },
+    { "requires": { "snooze": "banyak" }, "text": "Tim snooze, besok coba bangun sekali alarm? 😅" },
+    { "requires": { "olahraga": "lari" }, "text": "Udah lari minggu ini? 🏃" },
+    { "requires": { "game": "suka" }, "text": "Selesaikan task dulu, nanti main game tanpa rasa bersalah 🎮" },
+    { "requires": { "martabak": "manis" }, "text": "Kerja keras hari ini layak dapat martabak manis 🍫" }
   ],
   "context": {
     "lateNight": [
       "Udah jam {time}… tidur gih, aku juga ngantuk 😴",
       "Jam {time}. Besok masih ada hari, lho 🌙",
-      "Begadang lagi? Matamu minta istirahat."
+      "Begadang lagi? Matamu minta istirahat.",
+      "Jam {time}. Naga pun butuh tidur 🐉💤",
+      "Udah larut. Simpan kerjaan, lanjut besok ya 🌙"
     ],
     "morning": [
       "Pagi! ☀️ Mau ngerjain apa hari ini?",
       "Selamat pagi! Yuk isi list Hari ini.",
-      "Pagi! Satu task kecil dulu buat pemanasan."
+      "Pagi! Satu task kecil dulu buat pemanasan.",
+      "Pagi! Udah sarapan? 🍳",
+      "Selamat pagi! Minum air dulu sebelum kopi 💧"
     ],
     "manyMinutes": [
       "Wah, udah {minutes} menit fokus hari ini! 🔥",
       "{minutes} menit fokus! Aku bangga 🥹",
-      "Hari ini {minutes} menit fokus. Jangan lupa istirahat!"
+      "Hari ini {minutes} menit fokus. Jangan lupa istirahat!",
+      "{minutes} menit fokus! Kamu luar biasa hari ini ✨",
+      "Udah {minutes} menit hari ini. Jangan lupa gerak-gerak ya 🙆"
     ],
     "overdue": [
       "Task \"{task}\" udah nunggu {days} hari lho…",
       "Psst, \"{task}\" kayaknya kesepian 🥺",
-      "Gimana kalau \"{task}\" dicicil 1 pomodoro?"
+      "Gimana kalau \"{task}\" dicicil 1 pomodoro?",
+      "\"{task}\" udah {days} hari di list. Pecah jadi langkah kecil?",
+      "Kalau \"{task}\" belum mendesak, pindahkan ke Nanti aja 🗂️"
     ],
     "emptyToday": [
       "List Hari ini masih kosong. Mau nambah satu task kecil?",
-      "Belum ada task hari ini. Santai, atau mau mulai?"
+      "Belum ada task hari ini. Santai, atau mau mulai?",
+      "List Hari ini kosong. Mau ambil satu dari Nanti?"
     ],
     "nearGrowth": [
       "Tinggal {left} menit fokus lagi aku tumbuh! 🐣",
-      "Sebentar lagi aku berubah wujud… {left} menit lagi! ✨"
+      "Sebentar lagi aku berubah wujud… {left} menit lagi! ✨",
+      "{left} menit lagi! Aku udah nggak sabar tumbuh ✨"
+    ],
+    "streak": [
+      "{streak} hari berturut-turut fokus! Pertahankan 🔥",
+      "Streak {streak} hari! Aku bangga banget 🥹",
+      "Hari ke-{streak} berturut-turut. Konsisten itu keren 💪"
+    ],
+    "streakAtRisk": [
+      "Streak {streak} hari-mu belum lanjut hari ini. Satu pomodoro aja? 🍅",
+      "Jangan putus streak {streak} hari ya! Sesi 5 menit pun dihitung."
+    ],
+    "longSession": [
+      "Tadi fokus {session} menit nonstop! Istirahat yang bener ya 🛋️",
+      "{session} menit tanpa henti? Kuat banget 💪 Minum dulu.",
+      "Sesi {session} menit, wow. Regangkan punggungmu dulu 🙆"
+    ],
+    "allDone": [
+      "Semua task hari ini beres! 🎉",
+      "List Hari ini selesai semua. Kamu hebat! 🏆",
+      "Semua udah dicentang! Sisanya boleh santai 😌"
+    ],
+    "weekend": [
+      "Weekend nih! Jangan lupa istirahat juga ya 🛋️",
+      "Kerja pas weekend? Secukupnya aja ya 😌",
+      "Hari libur! Santai dulu, kerja belakangan ☀️"
     ]
   }
 }

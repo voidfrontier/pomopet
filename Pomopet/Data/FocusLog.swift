@@ -10,6 +10,11 @@ final class FocusLog: ObservableObject {
 
     @Published private(set) var totalSeconds = 0
     @Published private(set) var todaySeconds = 0
+    /// Hari berturut-turut dengan minimal satu sesi tercatat, sampai hari ini
+    /// (atau sampai kemarin kalau hari ini belum ada sesi).
+    @Published private(set) var streakDays = 0
+    /// Sesi terakhir yang dicatat sejak app dibuka (untuk komentar naga).
+    private(set) var lastSession: (minutes: Int, recordedAt: Date)?
 
     private let database: AppDatabase
     private let dayClock: DayClock
@@ -28,6 +33,7 @@ final class FocusLog: ObservableObject {
 
     var totalMinutes: Int { totalSeconds / 60 }
     var todayMinutes: Int { todaySeconds / 60 }
+    var hasFocusToday: Bool { todaySeconds > 0 }
 
     /// Return false kalau sesi terlalu pendek (tidak dicatat) atau gagal disimpan.
     @discardableResult
@@ -39,6 +45,7 @@ final class FocusLog: ObservableObject {
                                            durationSeconds: seconds, taskId: taskId)
                 try session.insert(db)
             }
+            lastSession = (seconds / 60, Date())
             reload()
             return true
         } catch {
@@ -53,17 +60,34 @@ final class FocusLog: ObservableObject {
 
     private func reload(dayStart: Date) {
         do {
-            let totals = try database.dbQueue.read { db -> [Int] in
+            let (totals, starts) = try database.dbQueue.read { db -> ([Int], [Date]) in
                 let total = try Int.fetchOne(db, sql: "SELECT COALESCE(SUM(durationSeconds), 0) FROM focusSession") ?? 0
                 let today = try Int.fetchOne(db,
                     sql: "SELECT COALESCE(SUM(durationSeconds), 0) FROM focusSession WHERE startedAt >= ?",
                     arguments: [dayStart]) ?? 0
-                return [total, today]
+                let since = Calendar.current.date(byAdding: .day, value: -400, to: dayStart) ?? dayStart
+                let starts = try Date.fetchAll(db,
+                    sql: "SELECT startedAt FROM focusSession WHERE startedAt >= ?",
+                    arguments: [since])
+                return ([total, today], starts)
             }
             totalSeconds = totals[0]
             todaySeconds = totals[1]
+            streakDays = Self.streak(daysAgo: Set(starts.map { dayClock.daysAgo($0) }))
         } catch {
             print("[Pomopet] gagal membaca sesi: \(error)")
         }
+    }
+
+    /// `daysAgo` berisi 0 = hari ini, 1 = kemarin, dst. Streak dihitung mundur dari hari ini,
+    /// atau dari kemarin kalau hari ini belum ada sesi.
+    static func streak(daysAgo: Set<Int>) -> Int {
+        var day = daysAgo.contains(0) ? 0 : 1
+        var count = 0
+        while daysAgo.contains(day) {
+            count += 1
+            day += 1
+        }
+        return count
     }
 }
