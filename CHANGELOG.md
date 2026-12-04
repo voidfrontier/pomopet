@@ -6,6 +6,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-04
+
 ### Added
 - Tebak-tebakan di obrolan naga: bagian `riddles` di `chatter.json` (18 tebakan), jawaban muncul setelah tombol **Apa ya?** / **Nyerah**. Validator ikut mengecek `riddles`.
 - 11 dad jokes baru di `jokes`.
