@@ -1,7 +1,7 @@
 import Combine
 import Foundation
 
-/// Naga mengajak ngobrol: pertanyaan random (dengan pilihan jawaban), fun fact, lelucon,
+/// Naga mengajak ngobrol: pertanyaan random (dengan pilihan jawaban), fun fact, lelucon, tebak-tebakan,
 /// komentar saat jalan-jalan / awal istirahat, dan komentar sesuai keadaan (jam, task, menit fokus).
 ///
 /// Aturan:
@@ -151,6 +151,7 @@ final class ChatterEngine: ObservableObject {
             (25, { [unowned self] in say(pick(content.facts)) }),
             (25, { [unowned self] in say(pick(content.jokes)) }),
         ]
+        if !content.riddles.isEmpty { options.append((20, { [unowned self] in riddle() })) }
         if let contextLine { options.append((25, { [unowned self] in say(contextLine) })) }
         if let followup { options.append((10, { [unowned self] in say(followup) })) }
 
@@ -182,6 +183,21 @@ final class ChatterEngine: ObservableObject {
                     try? await Task.sleep(for: .milliseconds(400))
                     self?.say(reply)
                 }
+            }
+        }))
+    }
+
+    private func riddle() {
+        let fresh = content.riddles.filter { !recent.contains($0.text) }
+        guard let riddle = (fresh.isEmpty ? content.riddles : fresh).randomElement() else { return }
+        remember(riddle.text)
+        let choices = [BubbleChoice(id: "jawab", label: "🤔 Apa ya?"), BubbleChoice(id: "nyerah", label: "🏳️ Nyerah")]
+        bubbles.show(BubbleContent(text: fill("Tebak-tebakan: " + riddle.text), choices: choices,
+                                   onChoose: { [weak self] _ in
+            Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(400))
+                self?.brain.react(.happy, for: 1.5)
+                self?.say(riddle.answer)
             }
         }))
     }

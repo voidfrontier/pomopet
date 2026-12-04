@@ -7,7 +7,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 ## [Unreleased]
 
 ### Added
-- Isi obrolan naga bertambah dari 137 jadi 240 kalimat/pertanyaan: sapaan, fun fact, lelucon, komentar jalan-jalan dan awal istirahat, 10 pertanyaan baru dan 13 followup.
+- Tebak-tebakan di obrolan naga: bagian `riddles` di `chatter.json` (18 tebakan), jawaban muncul setelah tombol **Apa ya?** / **Nyerah**. Validator ikut mengecek `riddles`.
+- 11 dad jokes baru di `jokes`.
+- Isi obrolan naga bertambah dari 137 jadi 240 (sekarang 269 dengan tebak-tebakan) kalimat/pertanyaan: sapaan, fun fact, lelucon, komentar jalan-jalan dan awal istirahat, 10 pertanyaan baru dan 13 followup.
 - Komentar kontekstual baru: `streak`, `streakAtRisk`, `longSession`, `allDone`, `weekend`, dengan placeholder `{streak}` dan `{session}`. `FocusLog` kini menghitung `streakDays` dan mengingat sesi terakhir.
 
 ### Fixed
