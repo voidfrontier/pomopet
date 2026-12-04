@@ -46,6 +46,15 @@ for key in ["greetings", "facts", "jokes", "walk", "breakStart"]:
     for i, line in enumerate(lines):
         check_line(f"{key}[{i}]", line)
 
+riddles = data.get("riddles")
+if not isinstance(riddles, list) or not riddles:
+    errors.append("riddles: harus list tidak kosong")
+else:
+    for i, r in enumerate(riddles):
+        # Teks tampil dengan awalan "Tebak-tebakan: " (15 karakter).
+        check_line(f"riddles[{i}].text", "Tebak-tebakan: " + r.get("text", ""))
+        check_line(f"riddles[{i}].answer", r.get("answer", ""))
+
 ids = {}
 for i, q in enumerate(data.get("questions", [])):
     qid = q.get("id", "")
@@ -76,5 +85,5 @@ if errors:
     sys.exit(1)
 
 total = sum(len(data[k]) for k in ["greetings", "facts", "jokes", "walk", "breakStart"])
-total += len(data["questions"]) + len(data["followups"]) + sum(len(v) for v in data["context"].values())
+total += len(data["riddles"]) + len(data["questions"]) + len(data["followups"]) + sum(len(v) for v in data["context"].values())
 print(f"chatter.json OK: {total} kalimat/pertanyaan.")

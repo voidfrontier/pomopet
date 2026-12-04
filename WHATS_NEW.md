@@ -4,6 +4,7 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- 🤔 Pomo sekarang suka main tebak-tebakan! Coba tebak dulu, lalu klik **Apa ya?** atau **Nyerah** untuk lihat jawabannya. Ada juga dad jokes baru yang garing-garing lucu.
 - 💬 Pomo punya lebih banyak bahan obrolan: fun fact, lelucon, dan pertanyaan baru.
 - 🔥 Pomo kini memperhatikan streak fokus harianmu, memuji sesi fokus yang panjang, merayakan saat semua task hari ini beres, dan tahu kapan weekend.
 

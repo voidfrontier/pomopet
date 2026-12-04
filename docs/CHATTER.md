@@ -15,6 +15,7 @@ CI (workflow **Content**) menjalankan cek yang sama di setiap PR yang mengubah f
 |---|---|
 | `greetings` | Saat app dibuka |
 | `facts`, `jokes` | Obrolan acak saat santai, dan pembuka istirahat |
+| `riddles` | Tebak-tebakan (`text` + `answer`): naga bertanya dengan awalan "Tebak-tebakan:", jawaban muncul setelah tombol **Apa ya?** / **Nyerah** diklik |
 | `questions` | Pertanyaan dengan 2–3 pilihan jawaban; `reply` ditampilkan setelah dipilih |
 | `followups` | Muncul kalau jawaban yang tersimpan cocok dengan `requires` |
 | `walk` | Saat naga jalan-jalan |
@@ -29,7 +30,7 @@ CI (workflow **Content**) menjalankan cek yang sama di setiap PR yang mengubah f
 
 ## Aturan
 
-- Maksimal 100 karakter per kalimat (setelah placeholder diisi).
+- Maksimal 100 karakter per kalimat (setelah placeholder diisi; untuk tebak-tebakan termasuk awalan "Tebak-tebakan: ").
 - Label pilihan maksimal 18 karakter.
 - Fun fact harus benar. Kalau ragu, jangan dimasukkan.
 

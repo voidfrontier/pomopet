@@ -14,6 +14,12 @@ struct ChatterContent: Decodable {
         let choices: [Choice]
     }
 
+    /// Tebak-tebakan: pertanyaan dulu, jawaban muncul setelah tombol diklik.
+    struct Riddle: Decodable {
+        let text: String
+        let answer: String
+    }
+
     struct Followup: Decodable {
         let text: String
         let requires: [String: String]
@@ -36,6 +42,7 @@ struct ChatterContent: Decodable {
     var greetings: [String] = []
     var facts: [String] = []
     var jokes: [String] = []
+    var riddles: [Riddle] = []
     var walk: [String] = []
     var breakStart: [String] = []
     var questions: [Question] = []
