@@ -22,11 +22,16 @@ final class ChatterEngine: ObservableObject {
     private var nextTalk = Date()
     private var recent: [String] = []
     private var lastMorningDay: Date?
+    private var lastWeekendDay: Date?
+    /// Sesi panjang yang sudah dikomentari (supaya tidak diulang).
+    private var commentedSessionAt: Date?
     private var cancellables = Set<AnyCancellable>()
 
     private static let answersKey = "chatter.answers"
     private static let recentLimit = 40
     private static let maxLength = 100
+    /// Sesi fokus sepanjang ini (menit) dapat komentar khusus.
+    private static let longSessionMinutes = 45
 
     init(settings: AppSettings, timer: TimerEngine, brain: PetBrain, store: TaskStore,
          focusLog: FocusLog, bubbles: BubbleCenter) {
@@ -125,6 +130,10 @@ final class ChatterEngine: ObservableObject {
 
     private func sayBreakLine() {
         guard settings.chatterFrequency != .off, timer.phase == .breakTime, !bubbles.isShowing else { return }
+        if let line = longSessionLine(within: 5 * 60), Double.random(in: 0...1) < 0.7 {
+            say(line)
+            return
+        }
         let pool = content.breakStart + content.jokes + content.facts
         say(pick(pool))
     }
@@ -215,13 +224,40 @@ final class ChatterEngine: ObservableObject {
         if store.maxOverdueDays >= 3 {
             candidates.append(pick(content.context.overdue))
         }
-        if store.openCount(in: .today) == 0 {
+        if store.today.isEmpty {
             candidates.append(pick(content.context.emptyToday))
+        } else if store.openCount(in: .today) == 0 {
+            candidates.append(pick(content.context.allDone))
+        }
+        if focusLog.streakDays >= 3, focusLog.hasFocusToday {
+            candidates.append(pick(content.context.streak))
+        }
+        if focusLog.streakDays >= 2, !focusLog.hasFocusToday, (16..<23).contains(hour) {
+            candidates.append(pick(content.context.streakAtRisk))
+        }
+        if let line = longSessionLine(within: 30 * 60) {
+            candidates.append(line)
+        }
+        if Calendar.current.isDateInWeekend(now),
+           lastWeekendDay.map({ !Calendar.current.isDate($0, inSameDayAs: now) }) ?? true {
+            lastWeekendDay = now
+            candidates.append(pick(content.context.weekend))
         }
         if let next = brain.stage.nextThreshold, (1...30).contains(next - focusLog.totalMinutes) {
             candidates.append(pick(content.context.nearGrowth))
         }
         return candidates.compactMap { $0 }.randomElement()
+    }
+
+    /// Komentar untuk sesi panjang yang baru selesai (sekali per sesi).
+    private func longSessionLine(within seconds: TimeInterval) -> String? {
+        guard let session = focusLog.lastSession,
+              session.minutes >= Self.longSessionMinutes,
+              Date().timeIntervalSince(session.recordedAt) <= seconds,
+              commentedSessionAt != session.recordedAt,
+              let line = pick(content.context.longSession) else { return nil }
+        commentedSessionAt = session.recordedAt
+        return line
     }
 
     private func followupLine() -> String? {
@@ -232,7 +268,7 @@ final class ChatterEngine: ObservableObject {
         return pick(matching.map(\.text))
     }
 
-    /// Isi placeholder: {name} {time} {minutes} {task} {days} {left}
+    /// Isi placeholder: {name} {time} {minutes} {task} {days} {left} {streak} {session}
     private func fill(_ text: String) -> String {
         var result = text
         let formatter = DateFormatter()
@@ -250,6 +286,8 @@ final class ChatterEngine: ObservableObject {
             "task": taskTitle,
             "days": "\(overdueTask.map { store.overdueDays($0) } ?? 0)",
             "left": "\(left)",
+            "streak": "\(focusLog.streakDays)",
+            "session": "\(focusLog.lastSession?.minutes ?? 0)",
         ]
         for (key, value) in values {
             result = result.replacingOccurrences(of: "{\(key)}", with: value)

@@ -19,12 +19,13 @@ CI (workflow **Content**) menjalankan cek yang sama di setiap PR yang mengubah f
 | `followups` | Muncul kalau jawaban yang tersimpan cocok dengan `requires` |
 | `walk` | Saat naga jalan-jalan |
 | `breakStart` | Awal istirahat |
-| `context.*` | Sesuai keadaan: `lateNight` (23:00–04:00), `morning` (05:00–11:00, sekali sehari), `manyMinutes` (≥ 100 menit fokus hari ini), `overdue` (task tertunda ≥ 3 hari), `emptyToday`, `nearGrowth` (≤ 30 menit lagi naik tahap) |
+| `context.*` | Sesuai keadaan: `lateNight` (23:00–04:00), `morning` (05:00–11:00, sekali sehari), `manyMinutes` (≥ 100 menit fokus hari ini), `overdue` (task tertunda ≥ 3 hari), `emptyToday` (list Hari ini kosong), `allDone` (semua task Hari ini selesai), `nearGrowth` (≤ 30 menit lagi naik tahap), `streak` (≥ 3 hari berturut-turut ada sesi fokus, termasuk hari ini), `streakAtRisk` (streak ≥ 2 hari tapi hari ini belum fokus, 16:00–23:00), `longSession` (sesi ≥ 45 menit baru selesai; sekali per sesi, juga bisa jadi pembuka istirahat), `weekend` (Sabtu/Minggu, sekali sehari) |
 
 ## Placeholder
 
 `{name}` nama naga · `{time}` jam sekarang · `{minutes}` menit fokus hari ini ·
-`{task}` task yang paling lama tertunda · `{days}` berapa hari tertunda · `{left}` menit menuju tahap berikutnya
+`{task}` task yang paling lama tertunda · `{days}` berapa hari tertunda · `{left}` menit menuju tahap berikutnya ·
+`{streak}` jumlah hari streak fokus · `{session}` panjang sesi fokus terakhir (menit)
 
 ## Aturan
 

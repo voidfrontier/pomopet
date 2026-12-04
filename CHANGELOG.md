@@ -6,6 +6,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). No
 
 ## [Unreleased]
 
+### Added
+- Isi obrolan naga bertambah dari 137 jadi 240 kalimat/pertanyaan: sapaan, fun fact, lelucon, komentar jalan-jalan dan awal istirahat, 10 pertanyaan baru dan 13 followup.
+- Komentar kontekstual baru: `streak`, `streakAtRisk`, `longSession`, `allDone`, `weekend`, dengan placeholder `{streak}` dan `{session}`. `FocusLog` kini menghitung `streakDays` dan mengingat sesi terakhir.
+
+### Fixed
+- `emptyToday` ("list masih kosong") tidak lagi muncul saat semua task Hari ini sudah selesai; sekarang diganti `allDone`.
+
 ## [2.0.0] - 2026-12-01
 
 ### Added

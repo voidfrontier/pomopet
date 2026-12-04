@@ -4,6 +4,9 @@ Apa yang baru di Pomopet, ditulis untuk pengguna. Perubahan teknis ada di [CHANG
 
 ## [Unreleased]
 
+- 💬 Pomo punya lebih banyak bahan obrolan: fun fact, lelucon, dan pertanyaan baru.
+- 🔥 Pomo kini memperhatikan streak fokus harianmu, memuji sesi fokus yang panjang, merayakan saat semua task hari ini beres, dan tahu kapan weekend.
+
 ## [2.0.0] - 2026-12-01
 
 - 💬 Pomo sekarang bisa ngobrol! Ia mengetik di gelembung pixel, suka bertanya hal random (jawab dengan tombol, ia akan ingat), berbagi fun fact, dan melempar lelucon. Saat fokus ia diam.

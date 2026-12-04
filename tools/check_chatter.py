@@ -3,7 +3,7 @@
 
 - JSON valid dan semua bagian ada
 - Setiap kalimat ≤ 100 karakter (setelah placeholder diisi contoh)
-- Placeholder yang dikenal saja: {name} {time} {minutes} {task} {days} {left}
+- Placeholder yang dikenal saja: {name} {time} {minutes} {task} {days} {left} {streak} {session}
 - id pertanyaan unik, setiap pertanyaan punya 2–3 pilihan, followup merujuk id/pilihan yang ada
 """
 import json
@@ -12,8 +12,9 @@ import re
 import sys
 
 MAX = 100
-KNOWN = {"name", "time", "minutes", "task", "days", "left"}
-SAMPLE = {"name": "Pomo", "time": "23:45", "minutes": "125", "task": "Deploy fitur X", "days": "4", "left": "15"}
+KNOWN = {"name", "time", "minutes", "task", "days", "left", "streak", "session"}
+SAMPLE = {"name": "Pomo", "time": "23:45", "minutes": "125", "task": "Deploy fitur X", "days": "4", "left": "15",
+          "streak": "12", "session": "120"}
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 path = os.path.join(root, "Pomopet", "Resources", "chatter.json")
